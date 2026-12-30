@@ -1,0 +1,995 @@
+"""🎄 Мой 2026 год — новогодние итоги года в одном Streamlit-приложении.
+
+Все данные вписаны прямо в код (словари и списки ниже).
+Внешние изображения не используются — только CSS, эмодзи и Plotly.
+"""
+from __future__ import annotations
+
+import html
+from typing import Any
+
+import pandas as pd
+import plotly.graph_objects as go
+import streamlit as st
+
+APP_TITLE = "🎄 Мой 2026 год"
+PLOTLY_CONFIG = {"displayModeBar": False, "responsive": True}
+
+GOLD = "#f6c453"
+GOLD_LIGHT = "#ffe08a"
+RED = "#e5484d"
+PIE_BG = "#151233"
+
+# ---------------------------------------------------------------------------
+# ДАННЫЕ ГОДА
+# ---------------------------------------------------------------------------
+
+HERO_SUBTITLE = (
+    "Дорога и экзамены, статья и аудиокнига, настолки и ремонт, дни рождения и подарки — "
+    "год получился насыщенным. Собрали главное, что в нём было. 🥂"
+)
+HERO_CHIPS = ["🚗 Вождение", "🎓 Аспирантура", "🎲 Настолки", "❤️ Личное", "🚀 Цели-2027"]
+
+# 1. Вождение
+DRIVING = {
+    "total": 15,  # приблизительно
+    "months": ["Июл", "Авг", "Сен", "Окт", "Ноя", "Дек"],
+    "lessons": [2, 3, 3, 3, 2, 2],  # в сумме 15 занятий
+    "exam_date": "29.12",
+    "retake": "2027",
+}
+
+# 2. Учёба / аспирантура
+STUDY_EVENTS = [
+    {
+        "date": "12.09",
+        "icon": "🎤",
+        "title": "Конференция · день 1",
+        "text": "Первый день конференции.",
+        "status": "Участие",
+        "tone": "event",
+        "tag_tone": "event",
+    },
+    {
+        "date": "13.09",
+        "icon": "🎤",
+        "title": "Конференция · день 2",
+        "text": "Второй день конференции.",
+        "status": "Участие",
+        "tone": "event",
+        "tag_tone": "event",
+    },
+    {
+        "date": "23.09",
+        "icon": "🧑‍🏫",
+        "title": "Встреча с научным руководителем",
+        "text": "Обсудили планы и следующие шаги в работе.",
+        "status": "Встреча",
+        "tone": "event",
+        "tag_tone": "event",
+    },
+    {
+        "date": "02.12",
+        "icon": "📄",
+        "title": "Статья ВАК",
+        "text": "Сдана — главный научный результат года.",
+        "status": "Сдана",
+        "tone": "gold",
+        "tag_tone": "gold",
+    },
+    {
+        "date": "праздники",
+        "icon": "🎧",
+        "title": "Аудиокнига",
+        "text": "В работе: запись перенесена на новогодние праздники.",
+        "status": "В работе",
+        "tone": "red",
+        "tag_tone": "red",
+    },
+]
+
+# 3. Настолки
+BOARDGAMES = {
+    "spent": 38884,      # потрачено
+    "value": 93754,      # текущая стоимость
+    "saved": 54870,      # экономия
+}
+TOP_NEW_GAMES = [
+    ("🥇", "Золотой век", "1 место"),
+    ("🥈", "Кинфайр", "2 место"),
+    ("🥉", "Unmatched: Тирекс", "3 место"),
+]
+# Количество игр по категориям коллекции (всего 41)
+COLLECTION_CATEGORIES = [
+    {"name": "Unmatched", "games": 9, "color": "#f6c453"},
+    {"name": "Дуэльки", "games": 5, "color": "#e5484d"},
+    {"name": "Пати", "games": 4, "color": "#ff9f43"},
+    {"name": "Кооп", "games": 6, "color": "#a855f7"},
+    {"name": "Абстракты", "games": 4, "color": "#ffe08a"},
+    {"name": "Евро", "games": 2, "color": "#d946ef"},
+    {"name": "Соло", "games": 3, "color": "#ff6b6b"},
+    {"name": "Побиться", "games": 5, "color": "#7c5cfc"},
+    {"name": "Допы", "games": 3, "color": "#f59e0b"},
+]
+
+# 4. Личное: (иконка, заголовок, готовое HTML-содержимое плитки)
+PERSONAL_TILES = [
+    (
+        "🎂",
+        "День рождения",
+        '<div class="ny-row"><b>23.12</b><span>с друзьями 🥳</span></div>'
+        '<div class="ny-row"><b>27.12</b><span>с родителями ❤️</span></div>',
+    ),
+    (
+        "🎁",
+        "Подарки",
+        '<div class="ny-mini-chips">'
+        + "".join(
+            f'<span class="ny-mini-chip">{html.escape(name)}</span>'
+            for name in ["Алёна", "Настя", "Вера", "Рамиль", "Тайный Санта", "родители"]
+        )
+        + "</div>",
+    ),
+    (
+        "🛠️",
+        "Ремонт",
+        '<div class="ny-row"><span>Обои и полы</span><span class="ny-tag ny-tag--red">в процессе</span></div>'
+        '<div class="ny-row"><span>Ванна</span><span class="ny-tag ny-tag--green">готова ✓</span></div>',
+    ),
+    (
+        "🩺",
+        "Здоровье",
+        '<div class="ny-mini-chips">'
+        '<span class="ny-mini-chip ny-mini-chip--gold">Анализы сданы ✓</span>'
+        '<span class="ny-mini-chip">Витамин D</span>'
+        '<span class="ny-mini-chip">Плечо</span>'
+        "</div>",
+    ),
+]
+
+# 5. Цели на 2027
+GOALS = [
+    {
+        "icon": "🚗",
+        "title": "Ездить с правами",
+        "text": "Сдать пересдачу и уверенно сесть за руль — без лишнего волнения.",
+    },
+    {
+        "icon": "😁",
+        "title": "Брекеты",
+        "text": "Поставить брекеты и идти к ровной улыбке шаг за шагом.",
+    },
+    {
+        "icon": "🎧",
+        "title": "Аудиокнига и статьи",
+        "text": "Дописать аудиокнигу и продолжить научные статьи — не терять темп.",
+    },
+]
+
+# Снежинки: (left %, размер px, длительность с, задержка с, снос px, символ, золотая)
+SNOWFLAKES = [
+    (4, 16, 15, -2, 26, "❄", False),
+    (11, 11, 19, -9, -22, "❄", True),
+    (18, 20, 14, -6, 34, "❄", False),
+    (26, 12, 21, -14, -18, "❄", False),
+    (33, 17, 16, -4, 22, "✦", True),
+    (41, 10, 23, -18, -28, "❄", False),
+    (48, 15, 17, -11, 18, "❄", False),
+    (55, 21, 15, -7, -24, "❄", False),
+    (62, 12, 20, -16, 30, "✦", True),
+    (69, 16, 14, -3, -16, "❄", False),
+    (76, 11, 22, -12, 24, "❄", False),
+    (83, 18, 16, -8, -20, "❄", False),
+    (90, 13, 19, -15, 28, "❄", True),
+    (96, 15, 17, -5, -26, "❄", False),
+    (8, 9, 24, -20, 16, "❄", False),
+    (58, 9, 25, -21, -14, "❄", True),
+    (37, 13, 18, -10, 20, "❄", False),
+    (86, 9, 26, -19, -18, "✦", True),
+]
+
+
+# ---------------------------------------------------------------------------
+# ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ
+# ---------------------------------------------------------------------------
+
+def esc(value: Any) -> str:
+    return html.escape(str(value), quote=True)
+
+
+def plural(n: int, one: str, few: str, many: str) -> str:
+    n = abs(int(n))
+    n10, n100 = n % 10, n % 100
+    if n10 == 1 and n100 != 11:
+        return one
+    if 2 <= n10 <= 4 and not 12 <= n100 <= 14:
+        return few
+    return many
+
+
+def money(amount: int) -> str:
+    return f"{amount:,}".replace(",", " ") + " ₽"
+
+
+def snow_layer() -> str:
+    spans = []
+    for left, size, duration, delay, drift, glyph, is_gold in SNOWFLAKES:
+        cls = ' class="gold"' if is_gold else ""
+        spans.append(
+            f'<span{cls} style="left:{left}%;font-size:{size}px;'
+            f"animation-duration:{duration}s;animation-delay:{delay}s;"
+            f'--drift:{drift}px">{glyph}</span>'
+        )
+    return '<div class="ny-snow" aria-hidden="true">' + "".join(spans) + "</div>"
+
+
+CSS = """
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap');
+
+:root {
+    --gold: #f6c453;
+    --gold-2: #ffe08a;
+    --red: #e5484d;
+    --red-2: #ff9b9e;
+    --violet: #a855f7;
+    --text: #f7f3e8;
+    --muted: #b9b3d0;
+    --line: rgba(255, 255, 255, .08);
+    --gold-line: rgba(246, 196, 83, .32);
+}
+
+html, body, .stApp, .stApp * {
+    font-family: 'Montserrat', 'Segoe UI', system-ui, sans-serif !important;
+}
+
+header[data-testid="stHeader"], [data-testid="stToolbar"], [data-testid="stDecoration"],
+[data-testid="stStatusWidget"], #MainMenu, footer { display: none !important; }
+
+.stApp {
+    color: var(--text);
+    background:
+        radial-gradient(920px 520px at 12% -6%, rgba(246, 196, 83, .14), transparent 62%),
+        radial-gradient(820px 540px at 92% 4%, rgba(229, 72, 77, .11), transparent 60%),
+        radial-gradient(900px 600px at 50% 112%, rgba(168, 85, 247, .14), transparent 66%),
+        linear-gradient(160deg, #0f0c29 0%, #302b63 52%, #24243e 100%);
+    background-attachment: fixed;
+}
+
+.block-container {
+    max-width: 1180px;
+    padding-top: 1.5rem;
+    padding-bottom: 2.6rem;
+}
+
+/* --- Снежинки --- */
+.ny-snow { position: fixed; inset: 0; z-index: 4; overflow: hidden; pointer-events: none; }
+.ny-snow span {
+    position: absolute; top: -8vh; color: rgba(255, 255, 255, .78);
+    text-shadow: 0 0 10px rgba(255, 255, 255, .38);
+    animation-name: ny-fall; animation-timing-function: linear; animation-iteration-count: infinite;
+    will-change: transform;
+}
+.ny-snow span.gold { color: var(--gold-2); text-shadow: 0 0 12px rgba(246, 196, 83, .65); }
+@keyframes ny-fall {
+    0% { transform: translate3d(0, -10vh, 0) rotate(0deg); opacity: 0; }
+    8% { opacity: .9; }
+    88% { opacity: .75; }
+    100% { transform: translate3d(var(--drift, 24px), 112vh, 0) rotate(360deg); opacity: 0; }
+}
+
+/* --- Hero --- */
+.ny-hero {
+    position: relative; overflow: hidden; margin: 4px 0 8px; padding: 42px 28px 36px;
+    text-align: center; border-radius: 30px;
+    background:
+        radial-gradient(560px 280px at 50% -20%, rgba(246, 196, 83, .26), transparent 66%),
+        radial-gradient(420px 240px at 6% 112%, rgba(168, 85, 247, .26), transparent 70%),
+        radial-gradient(420px 240px at 94% 112%, rgba(229, 72, 77, .20), transparent 70%),
+        linear-gradient(160deg, rgba(36, 36, 62, .92), rgba(15, 12, 41, .94));
+    border: 1px solid rgba(246, 196, 83, .42);
+    box-shadow: 0 34px 80px -44px rgba(246, 196, 83, .55), 0 20px 60px -30px rgba(15, 12, 41, .9),
+                inset 0 1px 0 rgba(255, 255, 255, .08);
+}
+.ny-hero::before {
+    content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px;
+    background: linear-gradient(90deg, transparent, #e5484d 18%, #f6c453 50%, #e5484d 82%, transparent);
+    opacity: .92;
+}
+.ny-hero::after {
+    content: ""; position: absolute; inset: 10px; border-radius: 22px;
+    border: 1px solid rgba(246, 196, 83, .14); pointer-events: none;
+}
+.ny-hero-flake {
+    position: absolute; color: rgba(255, 255, 255, .10); line-height: 1;
+    pointer-events: none; user-select: none;
+}
+.ny-hero-flake--1 { left: 2%; top: 2%; font-size: 110px; transform: rotate(-14deg); }
+.ny-hero-flake--2 { right: 1%; bottom: -8%; font-size: 120px; transform: rotate(16deg); }
+.ny-hero-flake--3 { left: 12%; bottom: 14%; font-size: 30px; color: rgba(246, 196, 83, .35); }
+.ny-hero-tree {
+    display: inline-block; font-size: 3.1rem; line-height: 1; margin-bottom: 10px;
+    filter: drop-shadow(0 10px 26px rgba(246, 196, 83, .55));
+    animation: ny-sway 4.5s ease-in-out infinite;
+}
+@keyframes ny-sway {
+    0%, 100% { transform: rotate(-3deg); }
+    50% { transform: rotate(3deg); }
+}
+.ny-kicker {
+    display: inline-block; padding: 6px 15px; border-radius: 999px;
+    background: rgba(246, 196, 83, .12); border: 1px solid rgba(246, 196, 83, .40);
+    color: var(--gold-2); font-size: .68rem; font-weight: 700;
+    letter-spacing: .18em; text-transform: uppercase;
+}
+.ny-title {
+    margin: 14px 0 10px; font-size: clamp(2.3rem, 6vw, 4rem) !important; font-weight: 900;
+    line-height: 1.05; letter-spacing: -.015em; color: #fff;
+}
+.ny-title span {
+    background: linear-gradient(95deg, #ffe08a 0%, #f6c453 48%, #ffb347 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 6px 22px rgba(246, 196, 83, .25));
+}
+.ny-sub { margin: 0 auto; max-width: 730px; color: #d6d0e8; font-size: 1rem; line-height: 1.65; }
+.ny-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 9px; margin-top: 22px; }
+.ny-chip {
+    padding: 8px 15px; border-radius: 999px; font-size: .8rem; font-weight: 600; color: #f3eedf;
+    background: rgba(255, 255, 255, .055); border: 1px solid rgba(246, 196, 83, .26);
+    transition: transform .18s ease, border-color .18s ease, background .18s ease;
+}
+.ny-chip:hover { transform: translateY(-2px); border-color: rgba(246, 196, 83, .72); background: rgba(246, 196, 83, .12); }
+
+/* --- Заголовки разделов --- */
+.ny-sec { display: flex; align-items: center; gap: 14px; margin: 32px 0 14px; }
+.ny-sec-num {
+    flex: 0 0 auto; width: 48px; height: 48px; display: flex; align-items: center; justify-content: center;
+    border-radius: 15px; font-weight: 900; font-size: .95rem; letter-spacing: .04em; color: #1c1200;
+    background: linear-gradient(135deg, #ffe08a, #f6c453);
+    box-shadow: 0 12px 26px -10px rgba(246, 196, 83, .7);
+}
+.ny-sec-title { font-size: 1.5rem; font-weight: 800; color: #fff; line-height: 1.2; }
+.ny-sec-sub { margin-top: 3px; font-size: .86rem; color: var(--muted); line-height: 1.45; }
+.ny-sec::after {
+    content: ""; flex: 1; height: 1px; margin-left: 6px;
+    background: linear-gradient(90deg, rgba(246, 196, 83, .5), transparent);
+}
+
+/* --- Карточки с золотой рамкой --- */
+.ny-card, .ny-goal {
+    position: relative; overflow: hidden; box-sizing: border-box;
+    padding: 22px 22px 20px; border-radius: 22px;
+    background:
+        radial-gradient(300px 180px at 100% 0%, rgba(246, 196, 83, .10), transparent 70%),
+        linear-gradient(160deg, rgba(48, 43, 99, .62), rgba(20, 17, 48, .86) 60%, rgba(15, 12, 41, .92));
+    border: 1px solid var(--gold-line);
+    box-shadow: 0 22px 50px -34px rgba(0, 0, 0, .95), inset 0 1px 0 rgba(255, 255, 255, .06);
+    transition: transform .22s ease, border-color .22s ease, box-shadow .22s ease;
+}
+.ny-card::before, .ny-goal::before {
+    content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px;
+    background: linear-gradient(90deg, transparent, rgba(246, 196, 83, .78), transparent); opacity: .65;
+}
+.ny-card:hover, .ny-goal:hover {
+    transform: translateY(-4px); border-color: rgba(246, 196, 83, .80);
+    box-shadow: 0 28px 58px -30px rgba(246, 196, 83, .42), 0 22px 50px -36px rgba(0, 0, 0, .95),
+                inset 0 1px 0 rgba(255, 255, 255, .09);
+}
+
+/* --- Карточки-метрики --- */
+.ny-stat {
+    position: relative; overflow: hidden; height: 100%; min-height: 158px;
+    box-sizing: border-box; padding: 20px 22px 18px; border-radius: 22px;
+    background:
+        radial-gradient(240px 150px at 100% 100%, rgba(246, 196, 83, .13), transparent 72%),
+        linear-gradient(160deg, rgba(48, 43, 99, .62), rgba(20, 17, 48, .88));
+    border: 1px solid var(--gold-line);
+    box-shadow: 0 22px 50px -34px rgba(0, 0, 0, .95), inset 0 1px 0 rgba(255, 255, 255, .06);
+    transition: transform .22s ease, border-color .22s ease, box-shadow .22s ease;
+}
+.ny-stat:hover {
+    transform: translateY(-4px); border-color: rgba(246, 196, 83, .80);
+    box-shadow: 0 28px 58px -30px rgba(246, 196, 83, .42), 0 22px 50px -36px rgba(0, 0, 0, .95);
+}
+.ny-stat-top { display: flex; align-items: center; gap: 10px; }
+.ny-stat-icon {
+    flex: 0 0 36px; width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center;
+    font-size: 18px; border-radius: 12px;
+    background: rgba(246, 196, 83, .13); border: 1px solid rgba(246, 196, 83, .32);
+}
+.ny-stat-label {
+    font-size: .68rem; font-weight: 700; letter-spacing: .13em; text-transform: uppercase;
+    color: var(--muted); line-height: 1.35;
+}
+.ny-stat-value {
+    margin-top: 14px; font-size: clamp(1.75rem, 3vw, 2.3rem); font-weight: 900;
+    line-height: 1.05; color: #fff; letter-spacing: -.01em; overflow-wrap: anywhere;
+}
+.ny-stat-value--name {
+    font-size: clamp(1.5rem, 2.5vw, 2rem);
+    background: linear-gradient(95deg, #ffb0b2, #e5484d);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.ny-stat-sub { margin-top: 8px; font-size: .82rem; color: var(--muted); line-height: 1.45; }
+.ny-stat--gold {
+    border-color: rgba(246, 196, 83, .58);
+    background:
+        radial-gradient(260px 170px at 100% 0%, rgba(246, 196, 83, .32), transparent 70%),
+        linear-gradient(160deg, rgba(246, 196, 83, .14), rgba(20, 17, 48, .9));
+}
+.ny-stat--gold .ny-stat-value {
+    background: linear-gradient(95deg, #ffe08a, #f6c453);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.ny-stat--gold .ny-stat-icon { background: rgba(246, 196, 83, .2); border-color: rgba(246, 196, 83, .5); }
+.ny-stat--red {
+    border-color: rgba(229, 72, 77, .52);
+    background:
+        radial-gradient(260px 170px at 100% 0%, rgba(229, 72, 77, .28), transparent 70%),
+        linear-gradient(160deg, rgba(229, 72, 77, .12), rgba(20, 17, 48, .9));
+}
+.ny-stat--red .ny-stat-icon { background: rgba(229, 72, 77, .17); border-color: rgba(229, 72, 77, .42); }
+
+/* --- Графики Plotly --- */
+[data-testid="stPlotlyChart"] {
+    overflow: hidden; padding: 6px 6px 2px; border-radius: 24px;
+    border: 1px solid var(--gold-line);
+    background:
+        radial-gradient(340px 200px at 100% 0%, rgba(246, 196, 83, .10), transparent 70%),
+        linear-gradient(160deg, rgba(48, 43, 99, .62), rgba(20, 17, 48, .88));
+    box-shadow: 0 22px 50px -34px rgba(0, 0, 0, .95), inset 0 1px 0 rgba(255, 255, 255, .06);
+    transition: border-color .22s ease, box-shadow .22s ease;
+}
+[data-testid="stPlotlyChart"]:hover {
+    border-color: rgba(246, 196, 83, .78);
+    box-shadow: 0 28px 58px -30px rgba(246, 196, 83, .42), 0 22px 50px -36px rgba(0, 0, 0, .95);
+}
+.ny-note {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px;
+    margin: 10px 4px 0; font-size: .82rem; color: var(--muted); line-height: 1.5;
+}
+.ny-note b { color: var(--gold-2); font-weight: 700; }
+.ny-dot {
+    display: inline-block; width: 10px; height: 10px; margin-right: 7px;
+    border-radius: 50%; vertical-align: middle;
+}
+.ny-dot--gold { background: var(--gold); box-shadow: 0 0 10px rgba(246, 196, 83, .75); }
+.ny-dot--red { background: var(--red); box-shadow: 0 0 10px rgba(229, 72, 77, .75); }
+
+/* --- Шапка карточки --- */
+.ny-card-head {
+    display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
+    gap: 6px 14px; margin-bottom: 14px;
+}
+.ny-card-title { display: flex; align-items: center; gap: 8px; font-size: 1.12rem; font-weight: 800; color: #fff; }
+.ny-card-hint { font-size: .8rem; color: var(--muted); }
+
+/* --- Таймлайн учёбы --- */
+.ny-timeline { margin: 2px 0 0; }
+.ny-tl-item {
+    display: grid; grid-template-columns: 88px 40px minmax(0, 1fr); gap: 12px; align-items: start;
+    padding: 13px 0;
+}
+.ny-tl-item + .ny-tl-item { border-top: 1px dashed rgba(255, 255, 255, .09); }
+.ny-tl-date { padding-top: 9px; font-size: .95rem; font-weight: 800; letter-spacing: .02em; color: var(--gold); white-space: nowrap; }
+.ny-tl-date--text { padding-top: 11px; font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--red-2); }
+.ny-tl-ico {
+    width: 40px; height: 40px; margin-top: 2px; display: flex; align-items: center; justify-content: center;
+    font-size: 19px; border-radius: 13px;
+    background: rgba(168, 85, 247, .16); border: 1px solid rgba(168, 85, 247, .34);
+}
+.ny-tl-item--gold .ny-tl-ico {
+    background: rgba(246, 196, 83, .16); border-color: rgba(246, 196, 83, .48);
+    box-shadow: 0 8px 22px -10px rgba(246, 196, 83, .65);
+}
+.ny-tl-item--red .ny-tl-ico { background: rgba(229, 72, 77, .15); border-color: rgba(229, 72, 77, .40); }
+.ny-tl-body { min-width: 0; }
+.ny-tl-title {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+    font-size: 1rem; font-weight: 700; line-height: 1.35; color: #fff;
+}
+.ny-tl-text { margin-top: 3px; font-size: .86rem; color: var(--muted); line-height: 1.5; }
+
+/* --- Теги --- */
+.ny-tag {
+    display: inline-block; padding: 3px 10px; border-radius: 999px;
+    font-size: .66rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap;
+}
+.ny-tag--event { color: #dcc6ff; background: rgba(168, 85, 247, .16); border: 1px solid rgba(168, 85, 247, .38); }
+.ny-tag--gold {
+    color: #2a1c00; background: linear-gradient(135deg, #ffe08a, #f6c453);
+    border: 1px solid rgba(246, 196, 83, .6);
+}
+.ny-tag--red { color: #ffb4b6; background: rgba(229, 72, 77, .14); border: 1px solid rgba(229, 72, 77, .42); }
+.ny-tag--green { color: #b9f6ca; background: rgba(74, 222, 128, .12); border: 1px solid rgba(74, 222, 128, .38); }
+
+/* --- Топ-3 новинок --- */
+.ny-top3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.ny-top-item {
+    padding: 16px 14px 14px; text-align: center; border-radius: 18px;
+    background: rgba(255, 255, 255, .04); border: 1px solid rgba(255, 255, 255, .08);
+    transition: transform .2s ease, border-color .2s ease, background .2s ease;
+}
+.ny-top-item:hover { transform: translateY(-3px); border-color: rgba(246, 196, 83, .65); background: rgba(246, 196, 83, .07); }
+.ny-top-item--first {
+    background: radial-gradient(200px 120px at 50% 0%, rgba(246, 196, 83, .22), transparent 72%), rgba(255, 255, 255, .04);
+    border-color: rgba(246, 196, 83, .48);
+}
+.ny-top-medal { font-size: 1.9rem; line-height: 1; }
+.ny-top-name { margin-top: 8px; font-size: 1.05rem; font-weight: 800; color: #fff; line-height: 1.3; }
+.ny-top-meta { margin-top: 4px; font-size: .72rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+
+/* --- Личное: сетка плиток --- */
+.ny-grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.ny-tile {
+    height: 100%; box-sizing: border-box; padding: 18px 17px 16px; border-radius: 18px;
+    background: rgba(255, 255, 255, .04); border: 1px solid rgba(255, 255, 255, .08);
+    transition: transform .2s ease, border-color .2s ease, background .2s ease;
+}
+.ny-tile:hover { transform: translateY(-3px); border-color: rgba(246, 196, 83, .62); background: rgba(246, 196, 83, .06); }
+.ny-tile-ico {
+    width: 42px; height: 42px; margin-bottom: 12px; display: flex; align-items: center; justify-content: center;
+    font-size: 21px; border-radius: 13px;
+    background: rgba(246, 196, 83, .12); border: 1px solid rgba(246, 196, 83, .30);
+}
+.ny-tile-title { margin-bottom: 10px; font-size: 1rem; font-weight: 800; color: #fff; }
+.ny-row {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 8px;
+    padding: 8px 0; border-top: 1px dashed rgba(255, 255, 255, .09);
+    font-size: .86rem; line-height: 1.4; color: #e9e4d6;
+}
+.ny-row:first-child { padding-top: 0; border-top: none; }
+.ny-row b { color: var(--gold-2); font-weight: 700; }
+.ny-mini-chips { display: flex; flex-wrap: wrap; gap: 7px; }
+.ny-mini-chip {
+    padding: 5px 11px; border-radius: 999px; font-size: .8rem; color: #f1ecdf;
+    background: rgba(255, 255, 255, .06); border: 1px solid rgba(246, 196, 83, .24);
+}
+.ny-mini-chip--gold { color: var(--gold-2); background: rgba(246, 196, 83, .13); border-color: rgba(246, 196, 83, .42); }
+
+/* --- Цели на 2027 --- */
+.ny-goal { display: flex; flex-direction: column; height: 100%; min-height: 246px; }
+.ny-goal-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.ny-goal-num { font-size: .68rem; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: var(--gold); }
+.ny-goal-emoji {
+    width: 54px; height: 54px; margin-top: 14px; display: flex; align-items: center; justify-content: center;
+    font-size: 28px; border-radius: 17px;
+    background: rgba(246, 196, 83, .12); border: 1px solid rgba(246, 196, 83, .36);
+    box-shadow: 0 10px 26px -12px rgba(246, 196, 83, .65);
+}
+.ny-goal-title { margin-top: 13px; font-size: 1.22rem; font-weight: 800; line-height: 1.25; color: #fff; }
+.ny-goal-text { margin-top: 6px; font-size: .88rem; line-height: 1.55; color: var(--muted); }
+
+/* --- Подвал --- */
+.ny-footer {
+    position: relative; overflow: hidden; margin-top: 12px; padding: 36px 22px 28px; text-align: center;
+    border-radius: 28px;
+    background:
+        radial-gradient(520px 220px at 50% 0%, rgba(246, 196, 83, .22), transparent 70%),
+        linear-gradient(160deg, rgba(48, 43, 99, .62), rgba(15, 12, 41, .92));
+    border: 1px solid rgba(246, 196, 83, .42);
+    box-shadow: 0 30px 70px -40px rgba(246, 196, 83, .5), inset 0 1px 0 rgba(255, 255, 255, .06);
+}
+.ny-footer::before {
+    content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px;
+    background: linear-gradient(90deg, transparent, #e5484d 18%, #f6c453 50%, #e5484d 82%, transparent);
+    opacity: .9;
+}
+.ny-footer-star { margin-bottom: 10px; font-size: .8rem; letter-spacing: .55em; color: var(--gold); opacity: .75; }
+.ny-footer-title { font-size: clamp(1.15rem, 2.7vw, 1.8rem); font-weight: 900; line-height: 1.35; }
+.ny-footer-grad {
+    background: linear-gradient(95deg, #ffe08a 0%, #f6c453 42%, #ff9b9e 78%, #ffe08a 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.ny-footer-sub { margin-top: 12px; font-size: .8rem; letter-spacing: .04em; color: var(--muted); }
+
+/* --- Адаптивность --- */
+@media (max-width: 900px) {
+    .ny-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+    .ny-hero { padding: 30px 18px 28px; }
+    .ny-hero-flake { display: none; }
+    .ny-hero-tree { font-size: 2.6rem; }
+    .ny-title { font-size: 2rem !important; }
+    .ny-grid-4 { grid-template-columns: 1fr; }
+    .ny-top3 { grid-template-columns: 1fr; }
+    .ny-sec { gap: 11px; margin-top: 26px; }
+    .ny-sec::after { display: none; }
+    .ny-sec-num { width: 42px; height: 42px; border-radius: 13px; font-size: .85rem; }
+    .ny-sec-title { font-size: 1.3rem; }
+    .ny-tl-item { grid-template-columns: 62px 36px minmax(0, 1fr); gap: 9px; }
+    .ny-tl-ico { width: 36px; height: 36px; font-size: 17px; border-radius: 12px; }
+    .ny-tl-date { font-size: .86rem; }
+    .ny-tl-date--text { font-size: .64rem; letter-spacing: .04em; }
+    .ny-card, .ny-goal { padding: 18px 16px 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .ny-snow span, .ny-hero-tree { animation: none; }
+    .ny-card, .ny-goal, .ny-stat, .ny-tile, .ny-top-item, .ny-chip { transition: none; }
+    .ny-card:hover, .ny-goal:hover, .ny-stat:hover, .ny-tile:hover, .ny-top-item:hover, .ny-chip:hover { transform: none; }
+}
+</style>
+"""
+
+
+# ---------------------------------------------------------------------------
+# HTML-БЛОКИ
+# ---------------------------------------------------------------------------
+
+def hero_html() -> str:
+    chips = "".join(f'<span class="ny-chip">{esc(chip)}</span>' for chip in HERO_CHIPS)
+    return (
+        '<div class="ny-hero">'
+        '<span class="ny-hero-flake ny-hero-flake--1">❄</span>'
+        '<span class="ny-hero-flake ny-hero-flake--2">❄</span>'
+        '<span class="ny-hero-flake ny-hero-flake--3">✦</span>'
+        '<div class="ny-hero-tree">🎄</div>'
+        '<div class="ny-kicker">✨ Итоги года · 2026</div>'
+        '<div class="ny-title" role="heading" aria-level="1">Мой <span>2026 год</span></div>'
+        f'<p class="ny-sub">{esc(HERO_SUBTITLE)}</p>'
+        f'<div class="ny-chips">{chips}</div>'
+        "</div>"
+    )
+
+
+def section_head(num: str, title: str, subtitle: str) -> str:
+    return (
+        '<div class="ny-sec">'
+        f'<div class="ny-sec-num">{esc(num)}</div>'
+        f'<div><div class="ny-sec-title">{title}</div>'
+        f'<div class="ny-sec-sub">{esc(subtitle)}</div></div>'
+        "</div>"
+    )
+
+
+def stat_card(icon: str, label: str, value: str, sub: str, tone: str = "", name_value: bool = False) -> str:
+    cls = "ny-stat" + (f" ny-stat--{tone}" if tone else "")
+    value_cls = "ny-stat-value" + (" ny-stat-value--name" if name_value else "")
+    return (
+        f'<div class="{cls}">'
+        f'<div class="ny-stat-top"><span class="ny-stat-icon">{icon}</span>'
+        f'<span class="ny-stat-label">{esc(label)}</span></div>'
+        f'<div class="{value_cls}" title="{esc(value)}">{esc(value)}</div>'
+        f'<div class="ny-stat-sub">{esc(sub)}</div>'
+        "</div>"
+    )
+
+
+def study_card_html() -> str:
+    rows = []
+    for event in STUDY_EVENTS:
+        date = event["date"]
+        date_cls = "ny-tl-date" if date[:1].isdigit() else "ny-tl-date ny-tl-date--text"
+        item_cls = "ny-tl-item" + (f" ny-tl-item--{event['tone']}" if event["tone"] in ("gold", "red") else "")
+        rows.append(
+            f'<div class="{item_cls}">'
+            f'<div class="{date_cls}">{esc(date)}</div>'
+            f'<div class="ny-tl-ico">{event["icon"]}</div>'
+            f'<div class="ny-tl-body">'
+            f'<div class="ny-tl-title">{esc(event["title"])} '
+            f'<span class="ny-tag ny-tag--{event["tag_tone"]}">{esc(event["status"])}</span></div>'
+            f'<div class="ny-tl-text">{esc(event["text"])}</div>'
+            f"</div></div>"
+        )
+    return (
+        '<div class="ny-card">'
+        '<div class="ny-card-head">'
+        '<div class="ny-card-title">🗓️ Хронология года</div>'
+        '<div class="ny-card-hint">сентябрь → декабрь → праздники</div>'
+        "</div>"
+        '<div class="ny-timeline">' + "".join(rows) + "</div>"
+        "</div>"
+    )
+
+
+def top3_card_html() -> str:
+    items = []
+    for pos, (medal, name, place) in enumerate(TOP_NEW_GAMES, start=1):
+        cls = "ny-top-item ny-top-item--first" if pos == 1 else "ny-top-item"
+        items.append(
+            f'<div class="{cls}">'
+            f'<div class="ny-top-medal">{medal}</div>'
+            f'<div class="ny-top-name">{esc(name)}</div>'
+            f'<div class="ny-top-meta">{esc(place)}</div>'
+            f"</div>"
+        )
+    return (
+        '<div class="ny-card">'
+        '<div class="ny-card-head">'
+        '<div class="ny-card-title">🏆 Топ-3 новинки года</div>'
+        '<div class="ny-card-hint">что нового появилось на полке</div>'
+        "</div>"
+        '<div class="ny-top3">' + "".join(items) + "</div>"
+        "</div>"
+    )
+
+
+def personal_card_html() -> str:
+    tiles = []
+    for icon, title, body in PERSONAL_TILES:
+        tiles.append(
+            '<div class="ny-tile">'
+            f'<div class="ny-tile-ico">{icon}</div>'
+            f'<div class="ny-tile-title">{esc(title)}</div>'
+            f'<div class="ny-tile-body">{body}</div>'
+            "</div>"
+        )
+    return (
+        '<div class="ny-card">'
+        '<div class="ny-card-head">'
+        '<div class="ny-card-title">❤️ Тёплые моменты года</div>'
+        '<div class="ny-card-hint">люди, дом и забота о себе</div>'
+        "</div>"
+        '<div class="ny-grid-4">' + "".join(tiles) + "</div>"
+        "</div>"
+    )
+
+
+def goal_card_html(pos: int, goal: dict) -> str:
+    return (
+        '<div class="ny-goal">'
+        f'<div class="ny-goal-top"><span class="ny-goal-num">Цель {pos:02d}</span>'
+        '<span class="ny-tag ny-tag--gold">2027</span></div>'
+        f'<div class="ny-goal-emoji">{goal["icon"]}</div>'
+        f'<div class="ny-goal-title">{esc(goal["title"])}</div>'
+        f'<div class="ny-goal-text">{esc(goal["text"])}</div>'
+        "</div>"
+    )
+
+
+def footer_html() -> str:
+    return (
+        '<div class="ny-footer">'
+        '<div class="ny-footer-star">✦ ✦ ✦</div>'
+        '<div class="ny-footer-title">🎄 <span class="ny-footer-grad">С Новым годом! Пусть 2027 будет ещё ярче!</span> 🎲</div>'
+        '<div class="ny-footer-sub">Итоги 2026 · Миша (Бро) · собрано с теплом</div>'
+        "</div>"
+    )
+
+
+# ---------------------------------------------------------------------------
+# ГРАФИКИ PLOTLY
+# ---------------------------------------------------------------------------
+
+def build_lessons_chart() -> go.Figure:
+    df = pd.DataFrame({"month": DRIVING["months"], "lessons": DRIVING["lessons"]})
+    colors = [RED if month == "Дек" else GOLD for month in df["month"]]
+    total = int(df["lessons"].sum())
+
+    fig = go.Figure(
+        go.Bar(
+            x=df["month"],
+            y=df["lessons"],
+            text=df["lessons"],
+            textposition="outside",
+            cliponaxis=False,
+            textfont=dict(size=14, color="#ffffff", family="Montserrat, Segoe UI, sans-serif"),
+            marker=dict(color=colors, line=dict(width=0)),
+            width=0.52,
+            hovertemplate="%{x}: <b>%{y}</b> занятий<extra></extra>",
+        )
+    )
+    fig.update_layout(
+        height=372,
+        margin=dict(l=12, r=12, t=92, b=10),
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
+        showlegend=False,
+        bargap=0.38,
+        title=dict(
+            text=(
+                "<b>📈 Занятия по месяцам</b><br>"
+                f"<span style='font-size:12px;color:#b9b3d0'>июль — декабрь · всего {total} занятий</span>"
+            ),
+            x=0.015, xanchor="left", y=0.96, yanchor="top",
+            font=dict(size=18, color="#ffffff", family="Montserrat, Segoe UI, sans-serif"),
+        ),
+        font=dict(family="Montserrat, Segoe UI, sans-serif", color="#d6d0e8", size=12),
+        hoverlabel=dict(
+            bgcolor="#1a1640", bordercolor="rgba(246,196,83,.65)",
+            font=dict(color="#f7f3e8", family="Montserrat, Segoe UI, sans-serif"),
+        ),
+        xaxis=dict(
+            tickfont=dict(size=13, color="#e6e0f2", family="Montserrat, Segoe UI, sans-serif"),
+            fixedrange=True, showgrid=False, zeroline=False,
+        ),
+        yaxis=dict(
+            range=[0, max(DRIVING["lessons"]) * 1.28],
+            dtick=1,
+            gridcolor="rgba(255,255,255,.07)",
+            zeroline=False,
+            tickfont=dict(size=11, color="#9f98bd"),
+            fixedrange=True,
+            title=None,
+        ),
+    )
+    return fig
+
+
+def build_categories_chart() -> go.Figure:
+    df = pd.DataFrame(COLLECTION_CATEGORIES)
+    total = int(df["games"].sum())
+    # Неразрывные пробелы в конце дают запас ширины: Plotly меряет легенду до загрузки Montserrat
+    labels = [f"{name} — {games}\u00a0\u00a0\u00a0" for name, games in zip(df["name"], df["games"])]
+    hover_names = list(df["name"])
+    hover_units = [plural(int(games), "игра", "игры", "игр") for games in df["games"]]
+
+    fig = go.Figure(
+        go.Pie(
+            labels=labels,
+            values=df["games"],
+            hole=0.58,
+            sort=False,
+            direction="clockwise",
+            rotation=0,
+            domain=dict(x=[0.0, 0.52], y=[0.0, 1.0]),
+            marker=dict(colors=list(df["color"]), line=dict(color=PIE_BG, width=3)),
+            textinfo="none",
+            customdata=list(zip(hover_names, hover_units)),
+            hovertemplate="%{customdata[0]}: <b>%{value}</b> %{customdata[1]} · <b>%{percent}</b><extra></extra>",
+        )
+    )
+    fig.add_annotation(
+        xref="paper", yref="paper", x=0.26, y=0.5, xanchor="center", yanchor="middle",
+        showarrow=False, align="center",
+        text=(
+            f"<b>{total}</b><br>"
+            f"<span style='font-size:12px;color:#b9b3d0'>{plural(total, 'игра', 'игры', 'игр')}</span>"
+        ),
+        font=dict(size=32, color=GOLD, family="Montserrat, Segoe UI, sans-serif"),
+    )
+    fig.update_layout(
+        height=452,
+        margin=dict(l=16, r=18, t=92, b=16),
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
+        showlegend=True,
+        title=dict(
+            text=(
+                "<b>🍩 Коллекция по категориям</b><br>"
+                f"<span style='font-size:12px;color:#b9b3d0'>{total} {plural(total, 'игра', 'игры', 'игр')} · "
+                f"{len(df)} категорий · по играм в коллекции</span>"
+            ),
+            x=0.015, xanchor="left", y=0.96, yanchor="top",
+            font=dict(size=18, color="#ffffff", family="Montserrat, Segoe UI, sans-serif"),
+        ),
+        legend=dict(
+            orientation="v", x=0.96, xanchor="right", y=0.47, yanchor="middle",
+            traceorder="normal", itemsizing="constant",
+            font=dict(size=12, color="#e6e0f2", family="Montserrat, Segoe UI, sans-serif"),
+            bgcolor="rgba(0,0,0,0)",
+        ),
+        font=dict(family="Montserrat, Segoe UI, sans-serif", color="#d6d0e8", size=12),
+        hoverlabel=dict(
+            bgcolor="#1a1640", bordercolor="rgba(246,196,83,.65)",
+            font=dict(color="#f7f3e8", family="Montserrat, Segoe UI, sans-serif"),
+        ),
+    )
+    return fig
+
+
+def show_chart(fig: go.Figure) -> None:
+    try:
+        st.plotly_chart(fig, width="stretch", config=PLOTLY_CONFIG)
+    except TypeError:
+        st.plotly_chart(fig, use_container_width=True, config=PLOTLY_CONFIG)
+
+
+# ---------------------------------------------------------------------------
+# ПРИЛОЖЕНИЕ
+# ---------------------------------------------------------------------------
+
+def main() -> None:
+    st.set_page_config(
+        page_title=APP_TITLE,
+        page_icon="🎄",
+        layout="wide",
+        initial_sidebar_state="collapsed",
+    )
+    st.markdown(CSS, unsafe_allow_html=True)
+    st.markdown(snow_layer(), unsafe_allow_html=True)
+    st.markdown(hero_html(), unsafe_allow_html=True)
+
+    # 01. Вождение
+    st.markdown(
+        section_head(
+            "01", "🚗 Вождение",
+            "Пятнадцать занятий, экзамен 29 декабря — и пересдача в новом году. Главное — не останавливаться.",
+        ),
+        unsafe_allow_html=True,
+    )
+    col1, col2, col3 = st.columns(3, gap="medium")
+    with col1:
+        st.markdown(
+            stat_card("🏁", "Пройдено занятий", str(DRIVING["total"]), "с июля по декабрь · приблизительно"),
+            unsafe_allow_html=True,
+        )
+    with col2:
+        st.markdown(
+            stat_card(
+                "📝", f"Экзамен ГАИ · {DRIVING['exam_date']}", "не сдан",
+                f"пересдача в {DRIVING['retake']} году — всё получится", tone="red", name_value=True,
+            ),
+            unsafe_allow_html=True,
+        )
+    with col3:
+        st.markdown(
+            stat_card("🔁", "Пересдача", DRIVING["retake"], "цель — сдать и уверенно ездить", tone="gold"),
+            unsafe_allow_html=True,
+        )
+    show_chart(build_lessons_chart())
+    st.markdown(
+        '<div class="ny-note">'
+        '<span><span class="ny-dot ny-dot--gold"></span>Занятия по месяцам</span>'
+        f'<span><span class="ny-dot ny-dot--red"></span>Декабрь: <b>{DRIVING["exam_date"]}</b> — '
+        f'экзамен в ГАИ не сдан, пересдача в {DRIVING["retake"]}</span>'
+        "</div>",
+        unsafe_allow_html=True,
+    )
+
+    # 02. Учёба / аспирантура
+    st.markdown(
+        section_head(
+            "02", "🎓 Учёба / аспирантура",
+            "Статья ВАК сдана, конференции позади, встреча с научным — в сентябре. А аудиокнига ждёт праздников.",
+        ),
+        unsafe_allow_html=True,
+    )
+    st.markdown(study_card_html(), unsafe_allow_html=True)
+
+    # 03. Настолки
+    st.markdown(
+        section_head(
+            "03", "🎲 Настолки",
+            "Коллекция растёт и радует: посчитали, сколько вложено, сколько она стоит сейчас и что нового появилось на полке.",
+        ),
+        unsafe_allow_html=True,
+    )
+    col1, col2, col3 = st.columns(3, gap="medium")
+    with col1:
+        st.markdown(
+            stat_card("💸", "Потрачено", money(BOARDGAMES["spent"]), "на настолки за год"),
+            unsafe_allow_html=True,
+        )
+    with col2:
+        st.markdown(
+            stat_card("💎", "Текущая стоимость", money(BOARDGAMES["value"]), "столько коллекция стоит сейчас"),
+            unsafe_allow_html=True,
+        )
+    with col3:
+        st.markdown(
+            stat_card("📈", "Экономия", money(BOARDGAMES["saved"]), "текущая стоимость минус потраченное", tone="gold"),
+            unsafe_allow_html=True,
+        )
+    st.markdown(top3_card_html(), unsafe_allow_html=True)
+    show_chart(build_categories_chart())
+
+    # 04. Личное
+    st.markdown(
+        section_head(
+            "04", "❤️ Личное",
+            "Дни рождения, подарки близким, ремонт и забота о себе — всё, что делает год тёплым.",
+        ),
+        unsafe_allow_html=True,
+    )
+    st.markdown(personal_card_html(), unsafe_allow_html=True)
+
+    # 05. Цели на 2027
+    st.markdown(
+        section_head(
+            "05", "🚀 Цели на 2027",
+            "Три направления, с которых хочется начать новый год.",
+        ),
+        unsafe_allow_html=True,
+    )
+    for col, (pos, goal) in zip(st.columns(3, gap="medium"), enumerate(GOALS, start=1)):
+        with col:
+            st.markdown(goal_card_html(pos, goal), unsafe_allow_html=True)
+
+    # Финал
+    st.markdown(footer_html(), unsafe_allow_html=True)
+
+
+if __name__ == "__main__":
+    main()
