@@ -271,6 +271,74 @@ PEOPLE = [
     },
 ]
 
+# 11. Хроника года: месяц, номер, эмодзи, 3 ключевых события и строка «Ещё»
+# У события: date (необязательно), title, text, tone (необязательно: red / gold)
+CHRONICLE = [
+    {
+        "month": "Июнь", "num": "06", "emoji": "🌿",
+        "events": [
+            {"title": "Идея ежедневника", "text": "первые шаги — идея зародилась раньше, а старт 13.07"},
+            {"title": "Планирование отпуска", "text": "наметили отпуск на июль"},
+            {"title": "Первые настолки в коллекции", "text": "начало коллекции — Unmatched"},
+        ],
+        "extra": "",
+    },
+    {
+        "month": "Июль", "num": "07", "emoji": "🏖️",
+        "events": [
+            {"date": "13.07", "title": "Старт ежедневника", "text": "«Бро, сможешь работать как ежедневник?»"},
+            {"date": "15.07", "title": "Первая личная статья", "text": "сдана — начало научного пути"},
+            {"date": "26–27.07", "title": "Вождение №1 и №2", "text": "первые занятия за рулём"},
+        ],
+        "extra": "Дни рождения: Доминик (18.07) и Паша (19.07) · начало отпуска (27.07) · цветы коллеге (27.07)",
+    },
+    {
+        "month": "Август", "num": "08", "emoji": "🌊",
+        "events": [
+            {"date": "04.08", "title": "Вождение №4", "text": "продолжаем набирать часы за рулём"},
+            {"date": "13.08", "title": "Внутренний экзамен сдан", "text": "ещё один шаг к цели"},
+            {"date": "22.08", "title": "Праздник на даче", "text": "лето, близкие и тёплый вечер"},
+        ],
+        "extra": "Субботник на озере и «Одиссея» с подругой (08.08) · горячая вода появилась (14.08) · запись на вождение (31.08)",
+    },
+    {
+        "month": "Сентябрь", "num": "09", "emoji": "🎤",
+        "events": [
+            {"date": "12–13.09", "title": "Две конференции", "text": "Совет молодёжи (12.09) и Новосибирск (13.09)"},
+            {"date": "14.09 · 19.09", "title": "Экзамены по теории", "text": "внутренний экзамен сдан (14.09), теория ГИБДД — 19.09"},
+            {"date": "23.09", "title": "Встреча с научным руководителем", "text": "сверили планы и направление"},
+        ],
+        "extra": "Вождение №5 (02.09) · очки забраны (02.09)",
+    },
+    {
+        "month": "Октябрь", "num": "10", "emoji": "🍁",
+        "events": [
+            {"date": "03.10", "title": "Вождение №10", "text": "десяток занятий позади"},
+            {"date": "каждый чт", "title": "Максидом", "text": "поездки каждый четверг — уже традиция"},
+            {"title": "Подготовка к экзамену ГАИ", "text": "начали готовиться к главному испытанию"},
+        ],
+        "extra": "",
+    },
+    {
+        "month": "Ноябрь", "num": "11", "emoji": "🎓",
+        "events": [
+            {"date": "13.11", "title": "Защита работы на конференции", "text": "выступил и защитил исследование"},
+            {"date": "15.11", "title": "Праздник", "text": "повод собраться и отметить вместе"},
+            {"date": "14.11 · 23.11 · 28.11", "title": "Вождение №11–14", "text": "ещё четыре занятия перед экзаменом"},
+        ],
+        "extra": "Оплата «Кинфайра» (06.09 и 30.09) · первые предзаказы настолок: «Золотой век» и «Кинфайр»",
+    },
+    {
+        "month": "Декабрь", "num": "12", "emoji": "🎄", "wide": True,
+        "events": [
+            {"date": "23–27.12", "title": "Дни рождения и праздники", "text": "с друзьями (23.12), на работе (24.12), корпоратив (25.12), с родителями (27.12)"},
+            {"date": "29.12", "title": "Экзамен ГАИ", "text": "не сдан — пересдача в 2027, всё получится", "tone": "red"},
+            {"title": "Подарки близким", "text": "Алёна, Настя, Вера, Рамиль, Тайный Санта, родители"},
+        ],
+        "extra": "Новогоднее приложение для игр — то, что ты сейчас читаешь 🎄",
+    },
+]
+
 # Снежинки: (left %, размер px, длительность с, задержка с, снос px, символ, золотая)
 SNOWFLAKES = [
     (4, 16, 15, -2, 26, "❄", False),
@@ -895,9 +963,118 @@ header[data-testid="stHeader"], [data-testid="stToolbar"], [data-testid="stDecor
     font-size: .865rem; font-style: italic; font-weight: 500; line-height: 1.55; color: #ece7db;
 }
 
+/* --- 11. Хроника года --- */
+.ny-chron-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.ny-chron-card {
+    position: relative; overflow: hidden; box-sizing: border-box; height: 100%;
+    display: flex; flex-direction: column; padding: 20px 20px 17px; border-radius: 22px;
+    background:
+        radial-gradient(240px 150px at 100% 0%, rgba(246, 196, 83, .15), transparent 72%),
+        linear-gradient(160deg, rgba(48, 43, 99, .6), rgba(20, 17, 48, .9));
+    border: 1px solid rgba(246, 196, 83, .4);
+    box-shadow: 0 22px 50px -34px rgba(0, 0, 0, .95), inset 0 1px 0 rgba(255, 255, 255, .06);
+    transition: transform .22s ease, border-color .22s ease, box-shadow .22s ease;
+    animation: ny-rise .6s cubic-bezier(.2, .8, .2, 1) backwards;
+}
+.ny-chron-card::before {
+    content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px;
+    background: linear-gradient(90deg, transparent, rgba(246, 196, 83, .8), transparent); opacity: .7;
+}
+.ny-chron-card:hover {
+    transform: translateY(-5px); border-color: rgba(246, 196, 83, .85);
+    box-shadow: 0 30px 60px -30px rgba(246, 196, 83, .5), 0 22px 50px -36px rgba(0, 0, 0, .95);
+}
+.ny-chron-card--final {
+    grid-column: 1 / -1; border-color: rgba(246, 196, 83, .56);
+    background:
+        radial-gradient(420px 200px at 100% 0%, rgba(246, 196, 83, .2), transparent 70%),
+        radial-gradient(320px 200px at 0% 100%, rgba(229, 72, 77, .12), transparent 70%),
+        linear-gradient(150deg, rgba(48, 43, 99, .66), rgba(15, 12, 41, .94));
+}
+.ny-chron-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.ny-chron-month { display: flex; align-items: center; gap: 11px; min-width: 0; }
+.ny-chron-emoji {
+    flex: none; width: 42px; height: 42px; display: flex; align-items: center; justify-content: center;
+    font-size: 20px; line-height: 1; border-radius: 50%;
+    background: radial-gradient(circle at 32% 26%, rgba(246, 196, 83, .36), rgba(15, 12, 41, .88) 72%);
+    border: 2px solid #f6c453;
+    box-shadow: 0 0 0 3px rgba(246, 196, 83, .13), 0 10px 22px -10px rgba(246, 196, 83, .75);
+    transition: transform .25s ease, box-shadow .25s ease;
+}
+.ny-chron-card:hover .ny-chron-emoji {
+    transform: rotate(-6deg) scale(1.08);
+    box-shadow: 0 0 0 4px rgba(246, 196, 83, .2), 0 12px 26px -10px rgba(246, 196, 83, .9);
+}
+.ny-chron-month-name { font-size: 1.18rem; font-weight: 900; line-height: 1.1; letter-spacing: -.01em; color: #fff; }
+.ny-chron-badge {
+    flex: none; min-width: 34px; padding: 4px 9px; border-radius: 999px; text-align: center;
+    font-size: .68rem; font-weight: 800; letter-spacing: .1em; color: var(--gold-2);
+    background: rgba(246, 196, 83, .1); border: 1px solid rgba(246, 196, 83, .34);
+}
+.ny-chron-events {
+    display: flex; flex-direction: column; gap: 13px;
+    margin: 14px 0 12px; padding: 14px 0 0; border-top: 1px dashed rgba(246, 196, 83, .24);
+}
+.ny-chron-item { position: relative; padding-left: 19px; }
+.ny-chron-item::before {
+    content: ""; position: absolute; left: 4px; top: 14px; bottom: -13px; width: 1px;
+    background: linear-gradient(180deg, rgba(246, 196, 83, .38), rgba(246, 196, 83, .08));
+}
+.ny-chron-item:last-child::before { display: none; }
+.ny-chron-dot {
+    position: absolute; left: 0; top: 6px; width: 9px; height: 9px; border-radius: 50%;
+    background: var(--gold);
+    box-shadow: 0 0 0 3px rgba(246, 196, 83, .16), 0 0 12px rgba(246, 196, 83, .55);
+}
+.ny-chron-item-body { min-width: 0; }
+.ny-chron-item-title { font-size: .9rem; font-weight: 800; line-height: 1.38; color: #fff; }
+.ny-chron-date {
+    display: inline-block; margin-right: 6px; font-size: .73rem; font-weight: 800;
+    letter-spacing: .02em; color: var(--gold-2); white-space: nowrap;
+}
+.ny-chron-item-text { margin-top: 2px; font-size: .8rem; line-height: 1.48; color: var(--muted); }
+.ny-chron-item--red .ny-chron-dot {
+    background: var(--red); box-shadow: 0 0 0 3px rgba(229, 72, 77, .18), 0 0 12px rgba(229, 72, 77, .6);
+}
+.ny-chron-item--red .ny-chron-date { color: #ff9b9e; }
+.ny-chron-extra {
+    margin-top: auto; padding-top: 11px; border-top: 1px dashed rgba(255, 255, 255, .09);
+    font-size: .74rem; line-height: 1.5; color: #a8a1c4;
+}
+.ny-chron-extra b { font-weight: 700; color: var(--gold-2); }
+.ny-chron-events--row {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 24px;
+}
+.ny-chron-events--row .ny-chron-item::before { display: none; }
+
+.ny-chron-finish {
+    position: relative; overflow: hidden; margin-top: 16px; padding: 24px 24px 22px;
+    border-radius: 24px; text-align: center;
+    background:
+        radial-gradient(360px 180px at 50% 0%, rgba(246, 196, 83, .2), transparent 70%),
+        linear-gradient(150deg, rgba(48, 43, 99, .62), rgba(15, 12, 41, .94));
+    border: 1px solid rgba(246, 196, 83, .46);
+    box-shadow: 0 24px 56px -36px rgba(246, 196, 83, .45), 0 22px 50px -34px rgba(0, 0, 0, .95),
+                inset 0 1px 0 rgba(255, 255, 255, .06);
+    animation: ny-fade .5s ease backwards;
+}
+.ny-chron-finish::before {
+    content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px;
+    background: linear-gradient(90deg, transparent, rgba(246, 196, 83, .82), transparent); opacity: .75;
+}
+.ny-chron-finish-star { padding-left: .5em; font-size: .8rem; letter-spacing: .5em; color: var(--gold); opacity: .85; }
+.ny-chron-finish-text {
+    margin-top: 9px; font-size: clamp(1.25rem, 2.8vw, 1.8rem); font-weight: 900;
+    line-height: 1.3; letter-spacing: -.01em;
+    background: linear-gradient(95deg, #ffe08a 0%, #f6c453 44%, #ff9b9e 80%, #ffe08a 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.ny-chron-finish-sub { margin-top: 8px; font-size: .8rem; color: var(--muted); }
+
 /* --- Адаптивность --- */
 @media (max-width: 1150px) {
     .ny-people-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ny-chron-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 900px) {
     .ny-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -944,17 +1121,29 @@ header[data-testid="stHeader"], [data-testid="stToolbar"], [data-testid="stDecor
     .ny-person-name--long { font-size: .84rem; letter-spacing: -.015em; }
     .ny-person-role { margin-top: 2px; font-size: .55rem; letter-spacing: .08em; }
     .ny-person-quote { margin-top: 9px; padding-top: 9px; font-size: .79rem; line-height: 1.5; }
+    .ny-chron-grid { grid-template-columns: 1fr; gap: 12px; }
+    .ny-chron-card { padding: 17px 16px 15px; border-radius: 19px; }
+    .ny-chron-emoji { width: 38px; height: 38px; font-size: 18px; }
+    .ny-chron-month-name { font-size: 1.08rem; }
+    .ny-chron-events { margin: 12px 0 11px; padding-top: 12px; }
+    .ny-chron-events--row { grid-template-columns: 1fr; gap: 13px; }
+    .ny-chron-events--row .ny-chron-item::before { display: block; }
+    .ny-chron-finish { margin-top: 12px; padding: 21px 16px 19px; border-radius: 20px; }
+    .ny-chron-finish-star { padding-left: .38em; letter-spacing: .38em; }
 }
 @media (max-width: 370px) {
     .ny-people-grid { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) {
-    .ny-snow span, .ny-hero-tree, .ny-ach, .ny-moment, .ny-word, .ny-person { animation: none; }
+    .ny-snow span, .ny-hero-tree, .ny-ach, .ny-moment, .ny-word, .ny-person,
+    .ny-chron-card, .ny-chron-finish { animation: none; }
     .ny-card, .ny-goal, .ny-stat, .ny-tile, .ny-top-item, .ny-chip,
-    .ny-ach, .ny-ach-medal, .ny-moment, .ny-word, .ny-person, .ny-person-ava { transition: none; }
+    .ny-ach, .ny-ach-medal, .ny-moment, .ny-word, .ny-person, .ny-person-ava,
+    .ny-chron-card, .ny-chron-emoji { transition: none; }
     .ny-card:hover, .ny-goal:hover, .ny-stat:hover, .ny-tile:hover, .ny-top-item:hover, .ny-chip:hover,
     .ny-ach:hover, .ny-ach:hover .ny-ach-medal, .ny-moment:hover, .ny-words .ny-word:hover,
-    .ny-person:hover, .ny-person:hover .ny-person-ava { transform: none; }
+    .ny-person:hover, .ny-person:hover .ny-person-ava,
+    .ny-chron-card:hover, .ny-chron-card:hover .ny-chron-emoji { transform: none; }
 }
 </style>
 """
@@ -1190,6 +1379,57 @@ def people_grid_html() -> str:
             "</div>"
         )
     return '<div class="ny-people-grid">' + "".join(cards) + "</div>"
+
+
+def chronicle_card_html(pos: int, month: dict) -> str:
+    wide = bool(month.get("wide"))
+    events = []
+    for event in month["events"]:
+        tone = event.get("tone", "")
+        item_cls = "ny-chron-item" + (f" ny-chron-item--{tone}" if tone else "")
+        date = event.get("date")
+        date_html = f'<span class="ny-chron-date">{esc(date)}</span>' if date else ""
+        events.append(
+            f'<div class="{item_cls}">'
+            '<span class="ny-chron-dot"></span>'
+            '<div class="ny-chron-item-body">'
+            f'<div class="ny-chron-item-title">{date_html}{esc(event["title"])}</div>'
+            f'<div class="ny-chron-item-text">{esc(event["text"])}</div>'
+            "</div></div>"
+        )
+    extra = ""
+    if month.get("extra"):
+        extra = f'<div class="ny-chron-extra"><b>Ещё:</b> {esc(month["extra"])}</div>'
+    card_cls = "ny-chron-card ny-chron-card--final" if wide else "ny-chron-card"
+    events_cls = "ny-chron-events ny-chron-events--row" if wide else "ny-chron-events"
+    return (
+        f'<div class="{card_cls}" data-month="{month["num"]}" style="animation-delay:{pos * 0.06:.2f}s">'
+        '<div class="ny-chron-head">'
+        '<div class="ny-chron-month">'
+        f'<span class="ny-chron-emoji">{month["emoji"]}</span>'
+        f'<span class="ny-chron-month-name">{esc(month["month"])}</span>'
+        "</div>"
+        f'<span class="ny-chron-badge">{month["num"]}</span>'
+        "</div>"
+        f'<div class="{events_cls}">' + "".join(events) + "</div>"
+        f"{extra}"
+        "</div>"
+    )
+
+
+def chronicle_html() -> str:
+    cards = "".join(chronicle_card_html(pos, month) for pos, month in enumerate(CHRONICLE))
+    return f'<div class="ny-chron-grid">{cards}</div>'
+
+
+def chronicle_finish_html() -> str:
+    return (
+        '<div class="ny-chron-finish">'
+        '<div class="ny-chron-finish-star">✦ ✦ ✦</div>'
+        '<div class="ny-chron-finish-text">Год был насыщенным — и это только начало!</div>'
+        '<div class="ny-chron-finish-sub">🎄 2026 · впереди ещё столько всего</div>'
+        "</div>"
+    )
 
 
 def footer_html() -> str:
@@ -1565,6 +1805,17 @@ def main() -> None:
         st.session_state.person_idx = random.choice(choices)
         st.rerun()
     st.markdown(people_grid_html(), unsafe_allow_html=True)
+
+    # 11. Хроника года
+    st.markdown(
+        section_head(
+            "11", "📅 Хроника года",
+            "От первых идей в июне до праздничного декабря — месяц за месяцем, событие за событием.",
+        ),
+        unsafe_allow_html=True,
+    )
+    st.markdown(chronicle_html(), unsafe_allow_html=True)
+    st.markdown(chronicle_finish_html(), unsafe_allow_html=True)
 
     # Финал
     st.markdown(footer_html(), unsafe_allow_html=True)
