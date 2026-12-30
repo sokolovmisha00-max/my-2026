@@ -207,6 +207,70 @@ POPULAR_WORDS = [
     {"text": "аудиокнига", "tone": "violet", "size": "md"},
 ]
 
+# 10. Люди, которые были рядом: имя, роль, эмодзи, тёплая фраза «от их лица»
+PEOPLE = [
+    {
+        "name": "Рамиль",
+        "role": "друг · спорт",
+        "emoji": "🏋️",
+        "text": "Всегда знал, когда надо подстраховать. И на жиме, и в жизни. 115 кг — это только начало.",
+    },
+    {
+        "name": "Алёна",
+        "role": "близкий человек",
+        "emoji": "🧑‍🤝‍🧑",
+        "text": "Ты всегда помнил про мелочи. Футболка, открытка, фонарик — это было очень приятно.",
+    },
+    {
+        "name": "Настя",
+        "role": "близкий человек",
+        "emoji": "🧀",
+        "text": "Спасибо за то, что был рядом. И за сыр — он был вкусный.",
+    },
+    {
+        "name": "Вера",
+        "role": "близкий человек",
+        "emoji": "🔦",
+        "text": "Детектив и фонарик — идеальный подарок. Ты умеешь удивить.",
+    },
+    {
+        "name": "Тайный Санта",
+        "role": "новогодний волшебник",
+        "emoji": "🎅",
+        "text": "Ты умеешь делать сюрпризы. Я оценил.",
+    },
+    {
+        "name": "Папа",
+        "role": "семья",
+        "emoji": "👨‍👩‍👧",
+        "text": "Спасибо, что помог с ремонтом. И что не забыл про хоккей.",
+    },
+    {
+        "name": "Мама",
+        "role": "семья",
+        "emoji": "👩‍👦",
+        "text": "Спасибо, что помнишь о нас. И что заботишься о себе.",
+    },
+    {
+        "name": "Научный руководитель",
+        "role": "наука",
+        "emoji": "🎓",
+        "text": "Ты хорошо движешься. Статья ВАК — это большой шаг. Продолжай в том же духе.",
+    },
+    {
+        "name": "Коллега",
+        "role": "работа",
+        "emoji": "🥂",
+        "text": "Спасибо за праздники и за то, что ты рядом.",
+    },
+    {
+        "name": "Подруга",
+        "role": "дружба",
+        "emoji": "👭",
+        "text": "Спасибо за прогулки и за то, что умеешь слушать.",
+    },
+]
+
 # Снежинки: (left %, размер px, длительность с, задержка с, снос px, символ, золотая)
 SNOWFLAKES = [
     (4, 16, 15, -2, 26, "❄", False),
@@ -771,7 +835,70 @@ header[data-testid="stHeader"], [data-testid="stToolbar"], [data-testid="stDecor
     100% { opacity: 1; transform: translateY(0) scale(1); }
 }
 
+/* --- 10. Люди, которые были рядом --- */
+.ny-people-spot-body { display: flex; align-items: center; gap: 18px; margin-top: 10px; }
+.ny-people-spot-ava {
+    flex: none; width: 64px; height: 64px; display: flex; align-items: center; justify-content: center;
+    font-size: 30px; line-height: 1; border-radius: 50%;
+    background: radial-gradient(circle at 32% 26%, rgba(246, 196, 83, .40), rgba(15, 12, 41, .88) 72%);
+    border: 2px solid #f6c453;
+    box-shadow: 0 0 0 3px rgba(246, 196, 83, .15), 0 12px 26px -10px rgba(246, 196, 83, .78);
+}
+.ny-people-spot-quote { margin: 0 0 8px; padding-right: 36px; font-style: italic; font-weight: 700; }
+.ny-people-spot-name { font-size: .86rem; font-weight: 700; line-height: 1.45; color: var(--gold-2); }
+.ny-people-spot-name span { font-weight: 600; color: var(--muted); }
+
+.ny-people-grid {
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-top: 14px;
+}
+.ny-person {
+    position: relative; overflow: hidden; box-sizing: border-box; height: 100%;
+    display: flex; flex-direction: column; padding: 18px 16px 17px; border-radius: 20px;
+    background:
+        radial-gradient(200px 130px at 100% 0%, rgba(246, 196, 83, .16), transparent 72%),
+        linear-gradient(160deg, rgba(48, 43, 99, .6), rgba(20, 17, 48, .9));
+    border: 1px solid rgba(246, 196, 83, .4);
+    box-shadow: 0 22px 50px -34px rgba(0, 0, 0, .95), inset 0 1px 0 rgba(255, 255, 255, .06);
+    transition: transform .22s ease, border-color .22s ease, box-shadow .22s ease;
+    animation: ny-rise .6s cubic-bezier(.2, .8, .2, 1) backwards;
+}
+.ny-person::before {
+    content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px;
+    background: linear-gradient(90deg, transparent, rgba(246, 196, 83, .8), transparent); opacity: .7;
+}
+.ny-person:hover {
+    transform: translateY(-5px); border-color: rgba(246, 196, 83, .85);
+    box-shadow: 0 30px 60px -30px rgba(246, 196, 83, .5), 0 22px 50px -36px rgba(0, 0, 0, .95);
+}
+.ny-person-head { display: flex; align-items: center; gap: 10px; }
+.ny-person-head > div:last-child { min-width: 0; }
+.ny-person-ava {
+    flex: none; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center;
+    font-size: 21px; line-height: 1; border-radius: 50%;
+    background: radial-gradient(circle at 32% 26%, rgba(246, 196, 83, .38), rgba(15, 12, 41, .88) 72%);
+    border: 2px solid #f6c453;
+    box-shadow: 0 0 0 3px rgba(246, 196, 83, .14), 0 10px 22px -10px rgba(246, 196, 83, .75);
+    transition: transform .25s ease, box-shadow .25s ease;
+}
+.ny-person:hover .ny-person-ava {
+    transform: rotate(-6deg) scale(1.08);
+    box-shadow: 0 0 0 4px rgba(246, 196, 83, .2), 0 12px 26px -10px rgba(246, 196, 83, .9);
+}
+.ny-person-name { font-size: 1rem; font-weight: 800; line-height: 1.22; color: #fff; overflow-wrap: break-word; }
+.ny-person-name--long { font-size: .8rem; line-height: 1.32; letter-spacing: -.015em; }
+.ny-person-role {
+    margin-top: 3px; font-size: .62rem; font-weight: 700; letter-spacing: .13em;
+    text-transform: uppercase; color: var(--gold);
+}
+.ny-person-quote {
+    margin-top: 12px; padding-top: 12px; border-top: 1px dashed rgba(246, 196, 83, .24);
+    font-size: .865rem; font-style: italic; font-weight: 500; line-height: 1.55; color: #ece7db;
+}
+
 /* --- Адаптивность --- */
+@media (max-width: 1150px) {
+    .ny-people-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 @media (max-width: 900px) {
     .ny-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .ny-ach-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -806,13 +933,28 @@ header[data-testid="stHeader"], [data-testid="stToolbar"], [data-testid="stDecor
     .ny-word--xl { font-size: 1.32rem; padding: 9px 18px; }
     .ny-word--lg { font-size: 1.06rem; padding: 8px 15px; }
     .ny-word--md { font-size: .9rem; padding: 7px 13px; }
+    .ny-people-spot-body { align-items: flex-start; gap: 12px; }
+    .ny-people-spot-ava { width: 48px; height: 48px; font-size: 23px; }
+    .ny-people-spot-quote { padding-right: 18px; }
+    .ny-people-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+    .ny-person { padding: 14px 12px 13px; border-radius: 17px; }
+    .ny-person-head { align-items: flex-start; gap: 8px; }
+    .ny-person-ava { width: 36px; height: 36px; font-size: 18px; border-width: 1.5px; }
+    .ny-person-name { font-size: .9rem; }
+    .ny-person-name--long { font-size: .84rem; letter-spacing: -.015em; }
+    .ny-person-role { margin-top: 2px; font-size: .55rem; letter-spacing: .08em; }
+    .ny-person-quote { margin-top: 9px; padding-top: 9px; font-size: .79rem; line-height: 1.5; }
+}
+@media (max-width: 370px) {
+    .ny-people-grid { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) {
-    .ny-snow span, .ny-hero-tree, .ny-ach, .ny-moment, .ny-word { animation: none; }
+    .ny-snow span, .ny-hero-tree, .ny-ach, .ny-moment, .ny-word, .ny-person { animation: none; }
     .ny-card, .ny-goal, .ny-stat, .ny-tile, .ny-top-item, .ny-chip,
-    .ny-ach, .ny-ach-medal, .ny-moment, .ny-word { transition: none; }
+    .ny-ach, .ny-ach-medal, .ny-moment, .ny-word, .ny-person, .ny-person-ava { transition: none; }
     .ny-card:hover, .ny-goal:hover, .ny-stat:hover, .ny-tile:hover, .ny-top-item:hover, .ny-chip:hover,
-    .ny-ach:hover, .ny-ach:hover .ny-ach-medal, .ny-moment:hover, .ny-words .ny-word:hover { transform: none; }
+    .ny-ach:hover, .ny-ach:hover .ny-ach-medal, .ny-moment:hover, .ny-words .ny-word:hover,
+    .ny-person:hover, .ny-person:hover .ny-person-ava { transform: none; }
 }
 </style>
 """
@@ -1012,6 +1154,42 @@ def words_html() -> str:
         '<div class="ny-words">' + "".join(chips) + "</div>"
         "</div>"
     )
+
+
+def person_spot_html(index: int) -> str:
+    person = PEOPLE[index]
+    return (
+        f'<div class="ny-moment ny-people-spot" data-person="{index}">'
+        '<div class="ny-moment-top">'
+        '<span class="ny-moment-tag">🎲 Случайная фраза</span>'
+        f'<span class="ny-moment-count">Фраза {index + 1} из {len(PEOPLE)}</span>'
+        "</div>"
+        '<div class="ny-people-spot-body">'
+        f'<div class="ny-people-spot-ava">{person["emoji"]}</div>'
+        "<div>"
+        f'<div class="ny-moment-quote ny-people-spot-quote">«{esc(person["text"])}»</div>'
+        f'<div class="ny-people-spot-name">{esc(person["name"])} '
+        f'<span>· {esc(person["role"])} · говорит о тебе</span></div>'
+        "</div></div></div>"
+    )
+
+
+def people_grid_html() -> str:
+    cards = []
+    for pos, person in enumerate(PEOPLE):
+        name_cls = "ny-person-name ny-person-name--long" if len(person["name"]) > 14 else "ny-person-name"
+        cards.append(
+            f'<div class="ny-person" data-person-card="{pos}" style="animation-delay:{pos * 0.05:.2f}s">'
+            '<div class="ny-person-head">'
+            f'<div class="ny-person-ava">{person["emoji"]}</div>'
+            "<div>"
+            f'<div class="{name_cls}">{esc(person["name"])}</div>'
+            f'<div class="ny-person-role">{esc(person["role"])}</div>'
+            "</div></div>"
+            f'<div class="ny-person-quote">«{esc(person["text"])}»</div>'
+            "</div>"
+        )
+    return '<div class="ny-people-grid">' + "".join(cards) + "</div>"
 
 
 def footer_html() -> str:
@@ -1369,6 +1547,24 @@ def main() -> None:
         unsafe_allow_html=True,
     )
     st.markdown(words_html(), unsafe_allow_html=True)
+
+    # 10. Люди, которые были рядом
+    st.markdown(
+        section_head(
+            "10", "❤️ Люди, которые были рядом",
+            "Год — это не только цифры, а люди, которые прошли его рядом. Вот что они, скорее всего, сказали бы о тебе.",
+        ),
+        unsafe_allow_html=True,
+    )
+    if "person_idx" not in st.session_state:
+        st.session_state.person_idx = random.randrange(len(PEOPLE))
+    st.markdown(person_spot_html(st.session_state.person_idx), unsafe_allow_html=True)
+    if st.button("🎲 Случайная фраза", key="next_person_quote"):
+        current = st.session_state.person_idx
+        choices = [i for i in range(len(PEOPLE)) if i != current]
+        st.session_state.person_idx = random.choice(choices)
+        st.rerun()
+    st.markdown(people_grid_html(), unsafe_allow_html=True)
 
     # Финал
     st.markdown(footer_html(), unsafe_allow_html=True)
