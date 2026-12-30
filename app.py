@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import html
+import random
 from typing import Any
 
 import pandas as pd
@@ -164,6 +165,46 @@ GOALS = [
         "title": "Аудиокнига и статьи",
         "text": "Дописать аудиокнигу и продолжить научные статьи — не терять темп.",
     },
+]
+
+# 6. Достижения года: (эмодзи, заголовок, подпись)
+ACHIEVEMENTS = [
+    ("📝", "Статья ВАК", "сдал 02.12"),
+    ("🎲", "Коллекция настолок", "38 884 ₽ → 93 754 ₽"),
+    ("🎤", "Конференции", "12.09 и 13.09"),
+    ("🤝", "Встреча с научным", "23.09 · научный руководитель"),
+    ("🎉", "Организовал праздники", "15.11 · 23.12 · 24.12 · 25.12 · 27.12"),
+    ("🎁", "Подарки важным людям", "все получили своё"),
+    ("🎧", "Начал аудиокнигу", "запись уже в работе"),
+    ("🎲", "Приложение для игр", "сделал к Новому году"),
+]
+
+# 7. Случайные моменты года (note — необязательная пометка к моменту)
+RANDOM_MOMENTS = [
+    {"text": "Первый шаг в ежедневнике: «Бро, сможешь работать как ежедневник?»"},
+    {"text": "Угадал карту из 54 — просто наугад"},
+    {"text": "Пожал 90 кг (цель была 100)"},
+    {"text": "Научился готовить гречку по вечерам"},
+    {"text": "Сделал новогоднее приложение за вечер"},
+    {"text": "Подарил Вере детектив и фонарик — она была рада"},
+    {"text": "«Вечная зима» была куплена себе на НГ"},
+    {"text": "Встретил рассвет на даче", "note": "возможно, было ✨"},
+]
+
+# 8. Статистика по дням: крупные задачи по месяцам (июль — декабрь)
+TASKS_BY_MONTH = [("Июл", 10), ("Авг", 15), ("Сен", 20), ("Окт", 25), ("Ноя", 18), ("Дек", 30)]
+TASKS_APPROX_YEAR = 200  # приблизительно, включая мелкие дела
+
+# 9. Самые частые слова года: (слово, тон, размер)
+POPULAR_WORDS = [
+    {"text": "ВАК", "tone": "gold", "size": "xl"},
+    {"text": "вождение", "tone": "plain", "size": "lg"},
+    {"text": "настолки", "tone": "gold", "size": "xl"},
+    {"text": "праздник", "tone": "red", "size": "lg"},
+    {"text": "подарки", "tone": "plain", "size": "md"},
+    {"text": "гречка", "tone": "plain", "size": "md"},
+    {"text": "пианино", "tone": "violet", "size": "lg"},
+    {"text": "аудиокнига", "tone": "violet", "size": "md"},
 ]
 
 # Снежинки: (left %, размер px, длительность с, задержка с, снос px, символ, золотая)
@@ -583,9 +624,158 @@ header[data-testid="stHeader"], [data-testid="stToolbar"], [data-testid="stDecor
 }
 .ny-footer-sub { margin-top: 12px; font-size: .8rem; letter-spacing: .04em; color: var(--muted); }
 
+/* --- Кнопка --- */
+.stButton > button {
+    background: linear-gradient(135deg, #ffe08a, #f6c453) !important;
+    color: #1c1200 !important; border: none !important; border-radius: 14px !important;
+    font-weight: 800 !important; font-size: .9rem !important; padding: .62rem 1.25rem !important;
+    box-shadow: 0 14px 30px -12px rgba(246, 196, 83, .85) !important;
+    transition: transform .16s ease, filter .16s ease, box-shadow .16s ease !important;
+}
+.stButton > button:hover {
+    transform: translateY(-2px); filter: brightness(1.06);
+    box-shadow: 0 18px 36px -12px rgba(246, 196, 83, .95) !important; color: #1c1200 !important;
+}
+.stButton > button:focus-visible { outline: 2px solid #fff !important; outline-offset: 3px; }
+
+/* --- 06. Достижения года --- */
+.ny-ach-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.ny-ach {
+    position: relative; overflow: hidden; box-sizing: border-box; height: 100%; min-height: 166px;
+    padding: 20px 18px 17px; border-radius: 22px;
+    background:
+        radial-gradient(220px 140px at 100% 0%, rgba(246, 196, 83, .17), transparent 72%),
+        linear-gradient(160deg, rgba(48, 43, 99, .62), rgba(20, 17, 48, .88));
+    border: 1px solid rgba(246, 196, 83, .44);
+    box-shadow: 0 22px 50px -34px rgba(0, 0, 0, .95), inset 0 1px 0 rgba(255, 255, 255, .06);
+    transition: transform .22s ease, border-color .22s ease, box-shadow .22s ease;
+    animation: ny-rise .62s cubic-bezier(.2, .8, .2, 1) backwards;
+}
+.ny-ach::before {
+    content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px;
+    background: linear-gradient(90deg, transparent, rgba(246, 196, 83, .82), transparent); opacity: .7;
+}
+.ny-ach:hover {
+    transform: translateY(-4px); border-color: rgba(246, 196, 83, .85);
+    box-shadow: 0 28px 58px -30px rgba(246, 196, 83, .5), 0 22px 50px -36px rgba(0, 0, 0, .95);
+}
+@keyframes ny-rise {
+    0% { opacity: 0; transform: translateY(16px) scale(.97); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+.ny-ach-medal {
+    width: 50px; height: 50px; display: flex; align-items: center; justify-content: center;
+    font-size: 23px; line-height: 1; border-radius: 50%;
+    background: radial-gradient(circle at 32% 26%, rgba(246, 196, 83, .40), rgba(15, 12, 41, .88) 72%);
+    border: 2px solid #f6c453;
+    box-shadow: 0 0 0 3px rgba(246, 196, 83, .15), 0 12px 26px -10px rgba(246, 196, 83, .78);
+    transition: transform .25s ease, box-shadow .25s ease;
+}
+.ny-ach:hover .ny-ach-medal {
+    transform: rotate(-7deg) scale(1.07);
+    box-shadow: 0 0 0 4px rgba(246, 196, 83, .22), 0 14px 30px -10px rgba(246, 196, 83, .92);
+}
+.ny-ach-title { margin-top: 13px; font-size: 1rem; font-weight: 800; line-height: 1.3; color: #fff; }
+.ny-ach-text { margin-top: 4px; font-size: .82rem; line-height: 1.45; color: var(--muted); }
+
+/* --- 07. Случайные моменты года --- */
+.ny-moment {
+    position: relative; overflow: hidden; padding: 26px 28px 22px; border-radius: 24px;
+    background:
+        radial-gradient(360px 200px at 0% 100%, rgba(168, 85, 247, .22), transparent 68%),
+        radial-gradient(300px 180px at 100% 0%, rgba(246, 196, 83, .14), transparent 70%),
+        linear-gradient(160deg, rgba(48, 43, 99, .64), rgba(15, 12, 41, .94));
+    border: 1px solid rgba(246, 196, 83, .46); border-left: 3px solid var(--gold);
+    box-shadow: 0 24px 56px -36px rgba(246, 196, 83, .45), 0 22px 50px -34px rgba(0, 0, 0, .95),
+                inset 0 1px 0 rgba(255, 255, 255, .06);
+    transition: transform .22s ease, border-color .22s ease, box-shadow .22s ease;
+    animation: ny-fade .5s ease backwards;
+}
+.ny-moment:hover {
+    transform: translateY(-3px); border-color: rgba(246, 196, 83, .82); border-left-color: var(--gold-2);
+    box-shadow: 0 28px 58px -32px rgba(246, 196, 83, .5), 0 22px 50px -36px rgba(0, 0, 0, .95);
+}
+@keyframes ny-fade {
+    0% { opacity: 0; transform: translateY(10px); }
+    100% { opacity: 1; transform: translateY(0); }
+}
+.ny-moment-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.ny-moment-tag {
+    font-size: .68rem; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: var(--gold-2);
+}
+.ny-moment-count {
+    padding: 4px 11px; border-radius: 999px; font-size: .72rem; font-weight: 700; white-space: nowrap;
+    color: #dcc6ff; background: rgba(168, 85, 247, .16); border: 1px solid rgba(168, 85, 247, .38);
+}
+.ny-moment-quote {
+    position: relative; margin: 16px 0 8px; padding-right: 26px;
+    font-size: clamp(1.15rem, 2.5vw, 1.65rem); font-weight: 700; line-height: 1.5; color: #fff;
+}
+.ny-moment-quote::after {
+    content: "”"; position: absolute; right: 0; top: -22px;
+    font-size: 4.6rem; font-weight: 900; line-height: 1; color: rgba(246, 196, 83, .17); pointer-events: none;
+}
+.ny-moment-foot {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px;
+    font-size: .8rem; line-height: 1.5; color: var(--muted);
+}
+
+/* --- 08. Статистика по дням --- */
+.ny-tasks-card { display: flex; flex-direction: column; min-height: 378px; }
+.ny-tasks-kicker {
+    margin-top: 16px; font-size: .68rem; font-weight: 700; letter-spacing: .16em;
+    text-transform: uppercase; color: var(--gold);
+}
+.ny-tasks-value {
+    margin-top: 8px; font-size: clamp(2.7rem, 5vw, 3.6rem); font-weight: 900; line-height: 1.05;
+    background: linear-gradient(95deg, #ffe08a, #f6c453);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.ny-tasks-label { margin-top: 6px; font-size: .95rem; font-weight: 600; line-height: 1.45; color: #e9e4d6; }
+.ny-task-rows { margin-top: auto; padding-top: 16px; }
+.ny-task-row {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 10px;
+    padding: 10px 0; border-top: 1px dashed rgba(255, 255, 255, .09);
+    font-size: .83rem; line-height: 1.4; color: var(--muted);
+}
+.ny-task-row b { font-size: .95rem; font-weight: 800; color: var(--gold-2); white-space: nowrap; }
+
+/* --- 09. Самые частые слова года --- */
+.ny-words {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+    gap: 12px; margin-top: 14px; padding: 6px 0 4px;
+}
+.ny-word {
+    display: inline-block; padding: 9px 18px; border-radius: 999px; font-weight: 800; line-height: 1.2;
+    color: #f1ecdf; background: rgba(255, 255, 255, .055); border: 1px solid rgba(246, 196, 83, .28);
+    transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease, filter .2s ease;
+    animation: ny-pop .5s cubic-bezier(.2, .8, .2, 1) backwards;
+}
+.ny-word--xl { font-size: 1.65rem; padding: 11px 24px; }
+.ny-word--lg { font-size: 1.28rem; padding: 10px 20px; }
+.ny-word--md { font-size: 1.02rem; }
+.ny-word--gold {
+    color: #1c1200; background: linear-gradient(135deg, #ffe08a, #f6c453);
+    border-color: rgba(246, 196, 83, .78); box-shadow: 0 14px 32px -16px rgba(246, 196, 83, .85);
+}
+.ny-word--red { color: #ffb4b6; background: rgba(229, 72, 77, .14); border-color: rgba(229, 72, 77, .45); }
+.ny-word--violet { color: #dcc6ff; background: rgba(168, 85, 247, .16); border-color: rgba(168, 85, 247, .42); }
+.ny-word--plain:nth-child(odd) { transform: rotate(-1.6deg); }
+.ny-word--plain:nth-child(even) { transform: rotate(1.4deg); }
+.ny-words .ny-word:hover {
+    transform: translateY(-3px) rotate(0deg) scale(1.05);
+    border-color: rgba(246, 196, 83, .78); box-shadow: 0 14px 30px -14px rgba(246, 196, 83, .6);
+}
+@keyframes ny-pop {
+    0% { opacity: 0; transform: translateY(12px) scale(.9); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
 /* --- Адаптивность --- */
 @media (max-width: 900px) {
     .ny-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ny-ach-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ny-tasks-card { min-height: 0; }
 }
 @media (max-width: 640px) {
     .ny-hero { padding: 30px 18px 28px; }
@@ -603,11 +793,26 @@ header[data-testid="stHeader"], [data-testid="stToolbar"], [data-testid="stDecor
     .ny-tl-date { font-size: .86rem; }
     .ny-tl-date--text { font-size: .64rem; letter-spacing: .04em; }
     .ny-card, .ny-goal { padding: 18px 16px 16px; }
+    .ny-ach-grid { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+    .ny-ach { min-height: 0; padding: 16px 14px 14px; border-radius: 18px; }
+    .ny-ach-medal { width: 44px; height: 44px; font-size: 20px; }
+    .ny-ach-title { margin-top: 11px; font-size: .93rem; }
+    .ny-ach-text { font-size: .78rem; }
+    .ny-moment { padding: 20px 17px 18px; border-radius: 20px; }
+    .ny-moment-quote { padding-right: 14px; }
+    .ny-moment-quote::after { right: -4px; top: -12px; font-size: 3.4rem; }
+    .ny-tasks-card { padding: 18px 16px 14px; }
+    .ny-words { gap: 9px; }
+    .ny-word--xl { font-size: 1.32rem; padding: 9px 18px; }
+    .ny-word--lg { font-size: 1.06rem; padding: 8px 15px; }
+    .ny-word--md { font-size: .9rem; padding: 7px 13px; }
 }
 @media (prefers-reduced-motion: reduce) {
-    .ny-snow span, .ny-hero-tree { animation: none; }
-    .ny-card, .ny-goal, .ny-stat, .ny-tile, .ny-top-item, .ny-chip { transition: none; }
-    .ny-card:hover, .ny-goal:hover, .ny-stat:hover, .ny-tile:hover, .ny-top-item:hover, .ny-chip:hover { transform: none; }
+    .ny-snow span, .ny-hero-tree, .ny-ach, .ny-moment, .ny-word { animation: none; }
+    .ny-card, .ny-goal, .ny-stat, .ny-tile, .ny-top-item, .ny-chip,
+    .ny-ach, .ny-ach-medal, .ny-moment, .ny-word { transition: none; }
+    .ny-card:hover, .ny-goal:hover, .ny-stat:hover, .ny-tile:hover, .ny-top-item:hover, .ny-chip:hover,
+    .ny-ach:hover, .ny-ach:hover .ny-ach-medal, .ny-moment:hover, .ny-words .ny-word:hover { transform: none; }
 }
 </style>
 """
@@ -734,6 +939,77 @@ def goal_card_html(pos: int, goal: dict) -> str:
         f'<div class="ny-goal-emoji">{goal["icon"]}</div>'
         f'<div class="ny-goal-title">{esc(goal["title"])}</div>'
         f'<div class="ny-goal-text">{esc(goal["text"])}</div>'
+        "</div>"
+    )
+
+
+def achievements_html() -> str:
+    cards = []
+    for pos, (icon, title, text) in enumerate(ACHIEVEMENTS):
+        cards.append(
+            f'<div class="ny-ach" style="animation-delay:{pos * 0.06:.2f}s">'
+            f'<div class="ny-ach-medal">{icon}</div>'
+            f'<div class="ny-ach-title">{esc(title)}</div>'
+            f'<div class="ny-ach-text">{esc(text)}</div>'
+            "</div>"
+        )
+    return '<div class="ny-ach-grid">' + "".join(cards) + "</div>"
+
+
+def moment_card_html(index: int) -> str:
+    moment = RANDOM_MOMENTS[index]
+    count = len(RANDOM_MOMENTS)
+    note = ""
+    if moment.get("note"):
+        note = (
+            '<div class="ny-moment-foot">'
+            f'<span class="ny-tag ny-tag--gold">наверное</span>{esc(moment["note"])}'
+            "</div>"
+        )
+    return (
+        '<div class="ny-moment" data-moment="' + str(index) + '">'
+        '<div class="ny-moment-top">'
+        '<span class="ny-moment-tag">🎲 Случайный момент</span>'
+        f'<span class="ny-moment-count">Момент {index + 1} из {count}</span>'
+        "</div>"
+        f'<div class="ny-moment-quote">«{esc(moment["text"])}»</div>'
+        f"{note}"
+        "</div>"
+    )
+
+
+def tasks_card_html() -> str:
+    total_top = sum(value for _, value in TASKS_BY_MONTH)
+    rows = "".join(
+        f'<div class="ny-task-row"><span>{month} · {plural(value, "крупное дело", "крупных дела", "крупных дел")}</span>'
+        f"<b>{value}</b></div>"
+        for month, value in TASKS_BY_MONTH
+    )
+    return (
+        '<div class="ny-card ny-tasks-card">'
+        '<div class="ny-card-title">🗂️ Задачи по дням</div>'
+        '<div class="ny-tasks-kicker">за год · приблизительно</div>'
+        f'<div class="ny-tasks-value">~{TASKS_APPROX_YEAR}</div>'
+        '<div class="ny-tasks-label">задач выполнено за год — от мелких дел до больших целей</div>'
+        f'<div class="ny-task-rows"><div class="ny-task-row"><span>Крупных дел по месяцам</span><b>{total_top}</b></div>{rows}</div>'
+        "</div>"
+    )
+
+
+def words_html() -> str:
+    chips = []
+    for pos, word in enumerate(POPULAR_WORDS):
+        cls = f"ny-word ny-word--{word['size']} ny-word--{word['tone']}"
+        chips.append(
+            f'<span class="{cls}" style="animation-delay:{pos * 0.07:.2f}s">{esc(word["text"])}</span>'
+        )
+    return (
+        '<div class="ny-card">'
+        '<div class="ny-card-head">'
+        '<div class="ny-card-title">🔥 Облако слов 2026</div>'
+        '<div class="ny-card-hint">о чём был этот год — в нескольких словах</div>'
+        "</div>"
+        '<div class="ny-words">' + "".join(chips) + "</div>"
         "</div>"
     )
 
@@ -869,6 +1145,62 @@ def build_categories_chart() -> go.Figure:
     return fig
 
 
+def build_tasks_chart() -> go.Figure:
+    df = pd.DataFrame(TASKS_BY_MONTH, columns=["month", "tasks"])
+    palette = ["rgba(246,196,83,.40)", "rgba(246,196,83,.48)", "rgba(246,196,83,.58)",
+               "rgba(246,196,83,.70)", "rgba(246,196,83,.82)", "#ffe08a"]
+    total = int(df["tasks"].sum())
+
+    fig = go.Figure(
+        go.Bar(
+            x=df["month"],
+            y=df["tasks"],
+            text=df["tasks"],
+            textposition="outside",
+            cliponaxis=False,
+            textfont=dict(size=13, color="#ffffff", family="Montserrat, Segoe UI, sans-serif"),
+            marker=dict(color=palette, line=dict(width=0)),
+            width=0.56,
+            hovertemplate="%{x}: <b>%{y}</b> задач<extra></extra>",
+        )
+    )
+    fig.update_layout(
+        height=378,
+        margin=dict(l=12, r=12, t=92, b=10),
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
+        showlegend=False,
+        bargap=0.36,
+        title=dict(
+            text=(
+                "<b>📅 Задачи по месяцам</b><br>"
+                f"<span style='font-size:12px;color:#b9b3d0'>июль — декабрь · {total} крупных дел, приблизительно</span>"
+            ),
+            x=0.015, xanchor="left", y=0.96, yanchor="top",
+            font=dict(size=18, color="#ffffff", family="Montserrat, Segoe UI, sans-serif"),
+        ),
+        font=dict(family="Montserrat, Segoe UI, sans-serif", color="#d6d0e8", size=12),
+        hoverlabel=dict(
+            bgcolor="#1a1640", bordercolor="rgba(246,196,83,.65)",
+            font=dict(color="#f7f3e8", family="Montserrat, Segoe UI, sans-serif"),
+        ),
+        xaxis=dict(
+            tickfont=dict(size=13, color="#e6e0f2", family="Montserrat, Segoe UI, sans-serif"),
+            fixedrange=True, showgrid=False, zeroline=False,
+        ),
+        yaxis=dict(
+            range=[0, max(value for _, value in TASKS_BY_MONTH) * 1.28],
+            dtick=5,
+            gridcolor="rgba(255,255,255,.07)",
+            zeroline=False,
+            tickfont=dict(size=11, color="#9f98bd"),
+            fixedrange=True,
+            title=None,
+        ),
+    )
+    return fig
+
+
 def show_chart(fig: go.Figure) -> None:
     try:
         st.plotly_chart(fig, width="stretch", config=PLOTLY_CONFIG)
@@ -986,6 +1318,57 @@ def main() -> None:
     for col, (pos, goal) in zip(st.columns(3, gap="medium"), enumerate(GOALS, start=1)):
         with col:
             st.markdown(goal_card_html(pos, goal), unsafe_allow_html=True)
+
+    # 06. Достижения года
+    st.markdown(
+        section_head(
+            "06", "🏆 Достижения года",
+            "Восемь медалей, которые хочется сохранить: учёба, настолки, встречи, праздники и подарки.",
+        ),
+        unsafe_allow_html=True,
+    )
+    st.markdown(achievements_html(), unsafe_allow_html=True)
+
+    # 07. Случайные моменты года
+    st.markdown(
+        section_head(
+            "07", "💡 Случайные моменты года",
+            "Маленькие истории, из которых и складывается год. Нажми на кнопку — покажем ещё один момент.",
+        ),
+        unsafe_allow_html=True,
+    )
+    if "moment_idx" not in st.session_state:
+        st.session_state.moment_idx = random.randrange(len(RANDOM_MOMENTS))
+    st.markdown(moment_card_html(st.session_state.moment_idx), unsafe_allow_html=True)
+    if st.button("🎲 Другой момент", key="next_moment"):
+        current = st.session_state.moment_idx
+        choices = [i for i in range(len(RANDOM_MOMENTS)) if i != current]
+        st.session_state.moment_idx = random.choice(choices)
+        st.rerun()
+
+    # 08. Статистика по дням
+    st.markdown(
+        section_head(
+            "08", "📊 Статистика по дням",
+            "Сколько задач и крупных дел накопилось за год — по ощущениям и по месяцам.",
+        ),
+        unsafe_allow_html=True,
+    )
+    col_tasks, col_chart = st.columns([1, 2.15], gap="medium")
+    with col_tasks:
+        st.markdown(tasks_card_html(), unsafe_allow_html=True)
+    with col_chart:
+        show_chart(build_tasks_chart())
+
+    # 09. Самые частые слова года
+    st.markdown(
+        section_head(
+            "09", "🔥 Самые частые слова года",
+            "Слова, которые чаще всего звучали в 2026-м.",
+        ),
+        unsafe_allow_html=True,
+    )
+    st.markdown(words_html(), unsafe_allow_html=True)
 
     # Финал
     st.markdown(footer_html(), unsafe_allow_html=True)
