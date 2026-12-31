@@ -5,8 +5,11 @@
 """
 from __future__ import annotations
 
+import copy
 import html
+import json
 import random
+from pathlib import Path
 from typing import Any
 
 import pandas as pd
@@ -446,6 +449,24 @@ THANKS = [
     {"emoji": "🌿", "name": "Подруга", "text": "за прогулки и разговоры"},
 ]
 
+# Исходные значения редактируемых полей — снимок до применения user_edits.json.
+# Нужен, чтобы «Сбросить к исходным» возвращало ровно то, что было в коде.
+DEFAULT_TITLE = APP_TITLE
+DEFAULT_METRICS = {
+    "lessons": int(DRIVING["total"]),
+    "spent": int(BOARDGAMES["spent"]),
+    "value": int(BOARDGAMES["value"]),
+    "saved": int(BOARDGAMES["saved"]),
+}
+DEFAULT_ACHIEVEMENTS = copy.deepcopy(ACHIEVEMENTS)
+DEFAULT_QUOTES = list(QUOTES)
+DEFAULT_FACTS = list(RANDOM_FACTS)
+DEFAULT_PEOPLE = copy.deepcopy(PEOPLE)
+DEFAULT_TOP_WINS = copy.deepcopy(TOP_WINS)
+LESSON_FACT_INDEX = next(
+    (i for i, fact in enumerate(DEFAULT_FACTS) if "занятий по вождению" in fact), None
+)
+
 # Снежинки: (left %, размер px, длительность с, задержка с, снос px, символ, золотая)
 SNOWFLAKES = [
     (4, 16, 15, -2, 26, "❄", False),
@@ -501,6 +522,281 @@ def snow_layer() -> str:
             f'--drift:{drift}px">{glyph}</span>'
         )
     return '<div class="ny-snow" aria-hidden="true">' + "".join(spans) + "</div>"
+
+
+# ---------------------------------------------------------------------------
+# РЕДАКТИРУЕМЫЕ ДАННЫЕ (data/user_edits.json)
+# ---------------------------------------------------------------------------
+
+BASE_DIR = Path(__file__).resolve().parent
+DATA_DIR = BASE_DIR / "data"
+EDITS_PATH = DATA_DIR / "user_edits.json"
+
+EDITOR_PREFIX = "ed_"
+EDITOR_REV_KEY = "editor_rev"
+EDITOR_FLASH_KEY = "editor_flash"
+EDITOR_SAVED_MESSAGE = "✅ Изменения сохранены"
+EDITOR_RESET_MESSAGE = "🔄 Изменения сброшены к исходным"
+
+METRIC_LIMITS = {
+    "lessons": (0, 500),
+    "spent": (0, 100_000_000),
+    "value": (0, 100_000_000),
+    "saved": (0, 100_000_000),
+}
+
+
+def clean_text(value: Any, fallback: str) -> str:
+    """Непустая строка без краевых пробелов или запасное значение."""
+    if isinstance(value, str):
+        cleaned = value.strip()
+        if cleaned:
+            return cleaned
+    return fallback
+
+
+def clean_int(value: Any, fallback: int, low: int, high: int) -> int:
+    """Целое число в допустимых границах или запасное значение."""
+    if isinstance(value, bool):
+        return fallback
+    try:
+        number = int(value)
+    except (TypeError, ValueError):
+        return fallback
+    return max(low, min(high, number))
+
+
+def as_overrides(value: Any) -> dict[str, Any]:
+    """Правки хранятся словарём с индексами-строками; всё остальное игнорируем."""
+    return value if isinstance(value, dict) else {}
+
+
+def lesson_fact(total: int) -> str:
+    word = plural(total, "занятие", "занятия", "занятий")
+    return f"Прошёл {total} {word} по вождению"
+
+
+def base_data(metrics: dict[str, int]) -> dict[str, Any]:
+    """Значения по умолчанию с подставленными метриками — база для ручных правок."""
+    spent, value, lessons = metrics["spent"], metrics["value"], metrics["lessons"]
+    achievements = [{"title": title, "text": text} for _icon, title, text in DEFAULT_ACHIEVEMENTS]
+    if len(achievements) > 1:
+        achievements[1]["text"] = f"{money(spent)} → {money(value)}"
+    facts = list(DEFAULT_FACTS)
+    if LESSON_FACT_INDEX is not None:
+        facts[LESSON_FACT_INDEX] = lesson_fact(lessons)
+    return {
+        "title": DEFAULT_TITLE,
+        "metrics": dict(metrics),
+        "achievements": achievements,
+        "quotes": list(DEFAULT_QUOTES),
+        "facts": facts,
+        "people": [{"name": p["name"], "text": p["text"]} for p in DEFAULT_PEOPLE],
+    }
+
+
+def load_edits() -> dict[str, Any]:
+    """Прочитать data/user_edits.json. Нет файла или он повреждён — правок нет."""
+    try:
+        with EDITS_PATH.open("r", encoding="utf-8") as fh:
+            data = json.load(fh)
+    except (OSError, ValueError):
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def save_edits(edits: dict[str, Any]) -> None:
+    """Записать правки в data/user_edits.json; папка data создаётся при необходимости."""
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    tmp_path = EDITS_PATH.with_name(EDITS_PATH.name + ".tmp")
+    with tmp_path.open("w", encoding="utf-8", newline="\n") as fh:
+        json.dump(edits, fh, ensure_ascii=False, indent=2)
+        fh.write("\n")
+    tmp_path.replace(EDITS_PATH)
+
+
+def apply_edits(edits: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Подменить глобальные данные года значениями из user_edits.json.
+
+    Сначала берутся значения по умолчанию (с учётом метрик), затем поверх —
+    только те тексты, которые пользователь действительно менял.
+    """
+    global APP_TITLE
+
+    edits = edits if isinstance(edits, dict) else {}
+    raw_metrics = as_overrides(edits.get("metrics"))
+    metrics = {
+        key: clean_int(raw_metrics.get(key), DEFAULT_METRICS[key], low, high)
+        for key, (low, high) in METRIC_LIMITS.items()
+    }
+    base = base_data(metrics)
+
+    title = clean_text(edits.get("title"), base["title"])
+
+    ach_over = as_overrides(edits.get("achievements"))
+    achievements = []
+    for i, item in enumerate(base["achievements"]):
+        override = as_overrides(ach_over.get(str(i)))
+        achievements.append({
+            "title": clean_text(override.get("title"), item["title"]),
+            "text": clean_text(override.get("text"), item["text"]),
+        })
+
+    quote_over = as_overrides(edits.get("quotes"))
+    quotes = [clean_text(quote_over.get(str(i)), quote) for i, quote in enumerate(base["quotes"])]
+
+    fact_over = as_overrides(edits.get("facts"))
+    facts = [clean_text(fact_over.get(str(i)), fact) for i, fact in enumerate(base["facts"])]
+
+    people_over = as_overrides(edits.get("people"))
+    people = []
+    for i, person in enumerate(base["people"]):
+        override = as_overrides(people_over.get(str(i)))
+        people.append({
+            "name": clean_text(override.get("name"), person["name"]),
+            "text": clean_text(override.get("text"), person["text"]),
+        })
+
+    # Глобальные данные, которые читают разделы приложения при отрисовке.
+    APP_TITLE = title
+    DRIVING["total"] = metrics["lessons"]
+    BOARDGAMES["spent"] = metrics["spent"]
+    BOARDGAMES["value"] = metrics["value"]
+    BOARDGAMES["saved"] = metrics["saved"]
+
+    ACHIEVEMENTS[:] = [
+        (DEFAULT_ACHIEVEMENTS[i][0], achievements[i]["title"], achievements[i]["text"])
+        for i in range(len(DEFAULT_ACHIEVEMENTS))
+    ]
+    QUOTES[:] = quotes
+    RANDOM_FACTS[:] = facts
+    for i, person in enumerate(people):
+        PEOPLE[i]["name"] = person["name"]
+        PEOPLE[i]["text"] = person["text"]
+
+    TOP_WINS[:] = copy.deepcopy(DEFAULT_TOP_WINS)
+    if len(TOP_WINS) > 1:
+        TOP_WINS[1]["title"] = f"Коллекция настолок выросла до {money(metrics['value'])} ₽"
+        TOP_WINS[1]["badge"] = f"экономия {money(metrics['saved'])} ₽"
+
+    return {
+        "title": title,
+        "metrics": metrics,
+        "achievements": achievements,
+        "quotes": quotes,
+        "facts": facts,
+        "people": people,
+    }
+
+
+def current_data() -> dict[str, Any]:
+    """Текущие (эффективные) значения — то, что сейчас видят разделы."""
+    return {
+        "title": APP_TITLE,
+        "metrics": {
+            "lessons": int(DRIVING["total"]),
+            "spent": int(BOARDGAMES["spent"]),
+            "value": int(BOARDGAMES["value"]),
+            "saved": int(BOARDGAMES["saved"]),
+        },
+        "achievements": [{"title": title, "text": text} for _icon, title, text in ACHIEVEMENTS],
+        "quotes": list(QUOTES),
+        "facts": list(RANDOM_FACTS),
+        "people": [{"name": p["name"], "text": p["text"]} for p in PEOPLE],
+    }
+
+
+def old_text_overrides(old: dict[str, Any], field: str, keys: tuple[str, ...]) -> dict[str, dict[str, str]]:
+    """Аккуратно перенести уже сохранённые текстовые правки из старого JSON."""
+    result: dict[str, dict[str, str]] = {}
+    for index, entry in as_overrides(old.get(field)).items():
+        if not isinstance(entry, dict):
+            continue
+        cleaned = {
+            key: entry[key].strip()
+            for key in keys
+            if isinstance(entry.get(key), str) and entry[key].strip()
+        }
+        if cleaned:
+            result[str(index)] = cleaned
+    return result
+
+
+def editor_key(name: str) -> str:
+    """Ключ виджета редактора для текущего поколения формы.
+
+    После сохранения и сброса поколение увеличивается, поэтому все поля
+    пересоздаются с актуальными значениями (а не остаются со старым вводом).
+    """
+    rev = int(st.session_state.get(EDITOR_REV_KEY, 0))
+    return f"{EDITOR_PREFIX}{rev}_{name}"
+
+
+def bump_editor_rev() -> None:
+    st.session_state[EDITOR_REV_KEY] = int(st.session_state.get(EDITOR_REV_KEY, 0)) + 1
+
+
+def build_edits(previous: dict[str, Any], old: dict[str, Any], rev: int = 0) -> dict[str, Any]:
+    """Собрать JSON правок из полей формы.
+
+    Метрики и заголовок сохраняются всегда. Тексты — только если поле отличается
+    от текущего значения: неизменённые поля продолжают следовать за метриками
+    (например, подпись «Коллекция настолок» и факт о занятиях).
+    """
+    state = st.session_state
+    prefix = f"{EDITOR_PREFIX}{rev}_"
+
+    metrics = {
+        key: clean_int(
+            state.get(f"{prefix}{key}"), previous["metrics"][key], low, high
+        )
+        for key, (low, high) in METRIC_LIMITS.items()
+    }
+    title = clean_text(state.get(f"{prefix}title"), previous["title"])
+
+    ach_over = old_text_overrides(old, "achievements", ("title", "text"))
+    for i, item in enumerate(previous["achievements"]):
+        sub_title = clean_text(state.get(f"{prefix}ach_title_{i}"), item["title"])
+        sub_text = clean_text(state.get(f"{prefix}ach_text_{i}"), item["text"])
+        if sub_title != item["title"] or sub_text != item["text"]:
+            ach_over[str(i)] = {"title": sub_title, "text": sub_text}
+
+    def flat_text_overrides(field: str, name: str) -> dict[str, str]:
+        overrides = {
+            str(index): value.strip()
+            for index, value in as_overrides(old.get(field)).items()
+            if isinstance(value, str) and value.strip()
+        }
+        for i, value in enumerate(previous[field]):
+            submitted = clean_text(state.get(f"{prefix}{name}_{i}"), value)
+            if submitted != value:
+                overrides[str(i)] = submitted
+        return overrides
+
+    quotes_over = flat_text_overrides("quotes", "quote")
+    facts_over = flat_text_overrides("facts", "fact")
+
+    people_over = old_text_overrides(old, "people", ("name", "text"))
+    for i, person in enumerate(previous["people"]):
+        sub_name = clean_text(state.get(f"{prefix}person_name_{i}"), person["name"])
+        sub_text = clean_text(state.get(f"{prefix}person_text_{i}"), person["text"])
+        if sub_name != person["name"] or sub_text != person["text"]:
+            people_over[str(i)] = {"name": sub_name, "text": sub_text}
+
+    return {
+        "title": title,
+        "metrics": metrics,
+        "achievements": ach_over,
+        "quotes": quotes_over,
+        "facts": facts_over,
+        "people": people_over,
+    }
+
+
+def clear_editor_state() -> None:
+    """Убрать из session_state значения полей редактора (всех поколений)."""
+    for key in [k for k in st.session_state.keys() if str(k).startswith(EDITOR_PREFIX)]:
+        st.session_state.pop(key, None)
 
 
 CSS = """
@@ -1562,6 +1858,86 @@ header[data-testid="stHeader"], [data-testid="stToolbar"], [data-testid="stDecor
     font-size: .87rem; font-style: italic; font-weight: 500; line-height: 1.55; color: #f1e7cf;
 }
 
+/* --- ⚙️ Редактор данных --- */
+[data-testid="stExpander"]:has([data-testid="stForm"]) {
+    margin-top: 6px; padding: 0; border-radius: 22px; overflow: hidden;
+    background:
+        radial-gradient(320px 180px at 100% 0%, rgba(246, 196, 83, .15), transparent 72%),
+        radial-gradient(260px 180px at 0% 100%, rgba(168, 85, 247, .13), transparent 72%),
+        linear-gradient(160deg, rgba(48, 43, 99, .6), rgba(20, 17, 48, .9));
+    border: 1px solid rgba(246, 196, 83, .42);
+    box-shadow: 0 22px 50px -34px rgba(0, 0, 0, .95), inset 0 1px 0 rgba(255, 255, 255, .06);
+}
+[data-testid="stExpander"]:has([data-testid="stForm"]) > details { background: transparent; border: none; }
+[data-testid="stExpander"]:has([data-testid="stForm"]) > details > summary {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 15px 20px; background: transparent; color: var(--gold-2);
+    font-size: 1.02rem; font-weight: 800; letter-spacing: .01em; cursor: pointer; list-style: none;
+}
+[data-testid="stExpander"]:has([data-testid="stForm"]) > details > summary::-webkit-details-marker { display: none; }
+[data-testid="stExpander"]:has([data-testid="stForm"]) > details > summary > span { flex: 1 1 auto; min-width: 0; }
+[data-testid="stExpander"]:has([data-testid="stForm"]) > details > summary [data-testid="stIconMaterial"] { display: none !important; }
+[data-testid="stExpander"]:has([data-testid="stForm"]) > details > summary p { font-size: 1.02rem; font-weight: 800; }
+[data-testid="stExpander"]:has([data-testid="stForm"]) > details > summary::after {
+    content: "▾"; flex: none; font-size: 1rem; line-height: 1; color: var(--gold);
+    transition: transform .2s ease;
+}
+[data-testid="stExpander"]:has([data-testid="stForm"]) > details[open] > summary::after { transform: rotate(180deg); }
+[data-testid="stExpander"]:has([data-testid="stForm"]) > details > summary:hover { color: #fff; }
+[data-testid="stExpander"]:has([data-testid="stForm"]) [data-testid="stExpanderDetails"] {
+    padding: 0 20px 20px !important;
+}
+[data-testid="stExpander"]:has([data-testid="stForm"]) [data-testid="stForm"] {
+    border: none !important; padding: 0 !important; background: transparent !important;
+}
+.ny-editor-sub {
+    margin: 10px 0 2px; font-size: .68rem; font-weight: 800; letter-spacing: .14em;
+    text-transform: uppercase; color: var(--gold);
+}
+.ny-editor-item {
+    margin-top: 8px; padding-top: 12px; border-top: 1px dashed rgba(246, 196, 83, .22);
+    font-size: .86rem; font-weight: 800; color: #ffe08a;
+}
+.ny-editor-hint { margin: 6px 0 12px; font-size: .78rem; line-height: 1.5; color: var(--muted); }
+.ny-editor-hint code { color: #ffe08a; font-size: .76rem; }
+.ny-editor-flash {
+    margin: 14px 0 2px; padding: 12px 16px; border-radius: 14px;
+    font-size: .9rem; font-weight: 700; line-height: 1.4;
+    border: 1px solid rgba(126, 224, 184, .45); color: #b8f5de;
+    background: linear-gradient(135deg, rgba(126, 224, 184, .14), rgba(20, 17, 48, .6));
+    box-shadow: 0 14px 34px -24px rgba(126, 224, 184, .6);
+}
+.ny-editor-flash--err {
+    border-color: rgba(229, 72, 92, .5); color: #ffc2c3;
+    background: linear-gradient(135deg, rgba(229, 72, 92, .16), rgba(20, 17, 48, .6));
+}
+[data-testid="stExpander"]:has([data-testid="stForm"]) [data-testid="stFormSubmitButton"] button {
+    width: 100%; min-height: 44px; border-radius: 14px !important;
+    font-size: .88rem !important; font-weight: 800 !important; padding: .62rem 1.1rem !important;
+    transition: transform .16s ease, filter .16s ease, box-shadow .16s ease, background .16s ease !important;
+}
+[data-testid="stExpander"]:has([data-testid="stForm"]) button[kind="primaryFormSubmit"] {
+    background: linear-gradient(135deg, #ffe08a, #f6c453) !important;
+    color: #1c1200 !important; border: none !important;
+    box-shadow: 0 14px 30px -12px rgba(246, 196, 83, .85) !important;
+}
+[data-testid="stExpander"]:has([data-testid="stForm"]) button[kind="primaryFormSubmit"]:hover {
+    transform: translateY(-2px); filter: brightness(1.06); color: #1c1200 !important;
+    box-shadow: 0 18px 36px -12px rgba(246, 196, 83, .95) !important;
+}
+[data-testid="stExpander"]:has([data-testid="stForm"]) button[kind="secondaryFormSubmit"] {
+    background: rgba(246, 196, 83, .08) !important; color: #ffe08a !important;
+    border: 1px solid rgba(246, 196, 83, .45) !important;
+    box-shadow: 0 14px 30px -18px rgba(0, 0, 0, .8) !important;
+}
+[data-testid="stExpander"]:has([data-testid="stForm"]) button[kind="secondaryFormSubmit"]:hover {
+    transform: translateY(-2px); background: rgba(246, 196, 83, .15) !important;
+    border-color: rgba(246, 196, 83, .8) !important; color: #fff !important;
+}
+[data-testid="stExpander"]:has([data-testid="stForm"]) [data-testid="stFormSubmitButton"] button:focus-visible {
+    outline: 2px solid #fff !important; outline-offset: 3px;
+}
+
 /* --- Адаптивность --- */
 @media (max-width: 1150px) {
     .ny-people-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1650,6 +2026,10 @@ header[data-testid="stHeader"], [data-testid="stToolbar"], [data-testid="stDecor
     .ny-media-ico { width: 40px; height: 40px; font-size: 19px; border-radius: 12px; }
     .ny-media-title { font-size: .93rem; }
     .ny-media-note { font-size: .78rem; }
+    [data-testid="stExpander"]:has([data-testid="stForm"]) > details > summary { padding: 13px 15px; font-size: .95rem; }
+    [data-testid="stExpander"]:has([data-testid="stForm"]) > details > summary p { font-size: .95rem; }
+    [data-testid="stExpander"]:has([data-testid="stForm"]) [data-testid="stExpanderDetails"] { padding: 0 14px 16px !important; }
+    .ny-editor-item { font-size: .82rem; }
 }
 @media (max-width: 370px) {
     .ny-people-grid { grid-template-columns: 1fr; }
@@ -1686,6 +2066,18 @@ header[data-testid="stHeader"], [data-testid="stToolbar"], [data-testid="stDecor
 # HTML-БЛОКИ
 # ---------------------------------------------------------------------------
 
+def hero_title_html() -> str:
+    """Заголовок в шапке: без ведущей ёлки (она уже нарисована выше) и с золотым акцентом."""
+    title = APP_TITLE.strip() or DEFAULT_TITLE
+    if title.startswith("🎄"):
+        title = title.lstrip("🎄").strip() or DEFAULT_TITLE
+    for marker in ("2026", "2027"):
+        pos = title.rfind(marker)
+        if pos > 0:
+            return f"{esc(title[:pos])}<span>{esc(title[pos:])}</span>"
+    return esc(title)
+
+
 def hero_html() -> str:
     chips = "".join(f'<span class="ny-chip">{esc(chip)}</span>' for chip in HERO_CHIPS)
     return (
@@ -1695,7 +2087,7 @@ def hero_html() -> str:
         '<span class="ny-hero-flake ny-hero-flake--3">✦</span>'
         '<div class="ny-hero-tree">🎄</div>'
         '<div class="ny-kicker">✨ Итоги года · 2026</div>'
-        '<div class="ny-title" role="heading" aria-level="1">Мой <span>2026 год</span></div>'
+        f'<div class="ny-title" role="heading" aria-level="1">{hero_title_html()}</div>'
         f'<p class="ny-sub">{esc(HERO_SUBTITLE)}</p>'
         f'<div class="ny-chips">{chips}</div>'
         "</div>"
@@ -2333,17 +2725,199 @@ def show_chart(fig: go.Figure) -> None:
         st.plotly_chart(fig, use_container_width=True, config=PLOTLY_CONFIG)
 
 
+
+def render_editor() -> None:
+    """Раздел «⚙️ Редактировать данные»: форма правок и сохранение в data/user_edits.json."""
+    flash = st.session_state.pop(EDITOR_FLASH_KEY, None)
+    with st.expander("⚙️ Редактировать данные", expanded=bool(flash)):
+        if flash:
+            message = str(flash)
+            if message.startswith("⚠️"):
+                st.markdown(
+                    f'<div class="ny-editor-flash ny-editor-flash--err" role="alert">{esc(message)}</div>',
+                    unsafe_allow_html=True,
+                )
+            else:
+                st.markdown(
+                    f'<div class="ny-editor-flash ny-editor-flash--ok" role="status">{esc(message)}</div>',
+                    unsafe_allow_html=True,
+                )
+                st.toast(message)
+        st.caption(
+            "Меняйте заголовок, метрики, тексты достижений, цитаты, факты, имена и фразы — "
+            "изменения сразу появятся во всех разделах. Правки хранятся в `data/user_edits.json` "
+            "и подхватываются при каждом открытии приложения."
+        )
+
+        with st.form("ny_editor_form", clear_on_submit=False, border=False):
+            tab_main, tab_ach, tab_texts, tab_people = st.tabs(
+                ["🎯 Основное", "🏆 Достижения", "💬 Цитаты и факты", "❤️ Люди"]
+            )
+
+            with tab_main:
+                st.text_input(
+                    "Заголовок приложения",
+                    value=APP_TITLE,
+                    key=editor_key("title"),
+                    help="Показывается в шапке страницы и в названии вкладки браузера. "
+                         "Эмодзи 🎄 в начале можно оставить: в шапке он не дублируется.",
+                )
+                st.markdown(
+                    '<div class="ny-editor-sub">📊 Ключевые метрики</div>', unsafe_allow_html=True
+                )
+                st.number_input(
+                    "🚗 Пройдено занятий по вождению",
+                    min_value=METRIC_LIMITS["lessons"][0],
+                    max_value=METRIC_LIMITS["lessons"][1],
+                    step=1,
+                    value=int(DRIVING["total"]),
+                    key=editor_key("lessons"),
+                    help="Карточка «Пройдено занятий» в разделе 01 и факт о вождении в разделе 17.",
+                )
+                st.number_input(
+                    "💸 Потрачено на настолки, ₽",
+                    min_value=METRIC_LIMITS["spent"][0],
+                    max_value=METRIC_LIMITS["spent"][1],
+                    step=500,
+                    value=int(BOARDGAMES["spent"]),
+                    key=editor_key("spent"),
+                    help="Карточка «Потрачено» в разделе 03 и подпись достижения «Коллекция настолок».",
+                )
+                st.number_input(
+                    "💎 Стоимость коллекции настолок, ₽",
+                    min_value=METRIC_LIMITS["value"][0],
+                    max_value=METRIC_LIMITS["value"][1],
+                    step=500,
+                    value=int(BOARDGAMES["value"]),
+                    key=editor_key("value"),
+                    help="Карточка «Текущая стоимость» в разделе 03, достижение «Коллекция настолок» "
+                         "и победа №2 в разделе 16.",
+                )
+                st.number_input(
+                    "📈 Экономия на настолках, ₽",
+                    min_value=METRIC_LIMITS["saved"][0],
+                    max_value=METRIC_LIMITS["saved"][1],
+                    step=500,
+                    value=int(BOARDGAMES["saved"]),
+                    key=editor_key("saved"),
+                    help="Карточка «Экономия» в разделе 03 и бейдж победы №2 в разделе 16.",
+                )
+
+            with tab_ach:
+                for i, (icon, title, text) in enumerate(ACHIEVEMENTS):
+                    st.markdown(
+                        f'<div class="ny-editor-item">{icon} Достижение {i + 1}</div>',
+                        unsafe_allow_html=True,
+                    )
+                    st.text_input(
+                        f"Достижение {i + 1} · заголовок",
+                        value=title,
+                        key=editor_key(f"ach_title_{i}"),
+                    )
+                    st.text_area(
+                        f"Достижение {i + 1} · подпись",
+                        value=text,
+                        height=68,
+                        key=editor_key(f"ach_text_{i}"),
+                    )
+
+            with tab_texts:
+                st.markdown(
+                    '<div class="ny-editor-sub">🧠 Цитаты года · раздел 14</div>', unsafe_allow_html=True
+                )
+                for i, quote in enumerate(QUOTES):
+                    st.text_area(
+                        f"Цитата {i + 1}",
+                        value=quote,
+                        height=86,
+                        key=editor_key(f"quote_{i}"),
+                    )
+                st.markdown(
+                    '<div class="ny-editor-sub">🎲 Случайные факты · раздел 17</div>', unsafe_allow_html=True
+                )
+                for i, fact in enumerate(RANDOM_FACTS):
+                    st.text_area(
+                        f"Факт {i + 1} из {len(RANDOM_FACTS)}",
+                        value=fact,
+                        height=68,
+                        key=editor_key(f"fact_{i}"),
+                    )
+
+            with tab_people:
+                st.markdown(
+                    '<div class="ny-editor-sub">❤️ Люди, которые были рядом · раздел 10</div>',
+                    unsafe_allow_html=True,
+                )
+                for i, person in enumerate(PEOPLE):
+                    st.markdown(
+                        f'<div class="ny-editor-item">{person["emoji"]} Человек {i + 1}</div>',
+                        unsafe_allow_html=True,
+                    )
+                    st.text_input(
+                        f"Человек {i + 1} · имя",
+                        value=person["name"],
+                        key=editor_key(f"person_name_{i}"),
+                    )
+                    st.text_area(
+                        f"Человек {i + 1} · фраза",
+                        value=person["text"],
+                        height=86,
+                        key=editor_key(f"person_text_{i}"),
+                    )
+
+            st.markdown(
+                '<div class="ny-editor-hint">После сохранения страница перезагрузится, '
+                "а правки подтянутся из <code>data/user_edits.json</code>.</div>",
+                unsafe_allow_html=True,
+            )
+            save_clicked = st.form_submit_button("💾 Сохранить изменения", type="primary")
+            reset_clicked = st.form_submit_button("🔄 Сбросить к исходным")
+
+        if save_clicked:
+            rev = int(st.session_state.get(EDITOR_REV_KEY, 0))
+            previous = current_data()
+            new_edits = build_edits(previous, load_edits(), rev)
+            try:
+                save_edits(new_edits)
+            except OSError as exc:
+                st.session_state[EDITOR_FLASH_KEY] = f"⚠️ Не удалось сохранить изменения: {exc}"
+            else:
+                st.session_state["user_edits"] = new_edits
+                st.session_state[EDITOR_FLASH_KEY] = EDITOR_SAVED_MESSAGE
+                clear_editor_state()
+                bump_editor_rev()
+            st.rerun()
+
+        if reset_clicked:
+            try:
+                if EDITS_PATH.exists():
+                    EDITS_PATH.unlink()
+            except OSError as exc:
+                st.session_state[EDITOR_FLASH_KEY] = f"⚠️ Не удалось сбросить изменения: {exc}"
+            else:
+                st.session_state["user_edits"] = {}
+                st.session_state[EDITOR_FLASH_KEY] = EDITOR_RESET_MESSAGE
+                clear_editor_state()
+                bump_editor_rev()
+            st.rerun()
+
+
 # ---------------------------------------------------------------------------
 # ПРИЛОЖЕНИЕ
 # ---------------------------------------------------------------------------
 
 def main() -> None:
+    # Сначала подхватываем data/user_edits.json (если файла нет — значения по умолчанию),
+    # чтобы заголовок вкладки браузера тоже был актуальным.
+    edits = load_edits()
+    apply_edits(edits)
     st.set_page_config(
         page_title=APP_TITLE,
         page_icon="🎄",
         layout="wide",
         initial_sidebar_state="collapsed",
     )
+    st.session_state["user_edits"] = edits
     st.markdown(CSS, unsafe_allow_html=True)
     st.markdown(snow_layer(), unsafe_allow_html=True)
     st.markdown(hero_html(), unsafe_allow_html=True)
@@ -2610,6 +3184,112 @@ def main() -> None:
         unsafe_allow_html=True,
     )
     st.markdown(thanks_html(), unsafe_allow_html=True)
+
+    # ⚙️ Редактировать данные (data/user_edits.json)
+    # 20. 🏋️ Зал и тренировки
+    st.markdown(
+        section_head(
+            "20", "🏋️ Зал и тренировки",
+            "Твои результаты за год (июль–декабрь 2026): жим, подтягивания, присед, бицепс, плечи, спина, трицепс, ноги.",
+        ),
+        unsafe_allow_html=True,
+    )
+
+    gym_data = {
+        "Жим лёжа": [
+            ("Июль", "60–85, 85×2"),
+            ("Август", "80×3"),
+            ("Сентябрь", "80×5, 85×1"),
+            ("Октябрь", "85×2, 90×1"),
+            ("Ноябрь", "95×1, попытка 100"),
+            ("Декабрь", "90×1"),
+        ],
+        "Подтягивания": [
+            ("Июль", "12/12/10/8 (42)"),
+            ("Август", "10/10/8/8 (36)"),
+            ("Сентябрь", "4×10 (40)"),
+            ("Октябрь", "4×10 (40)"),
+            ("Ноябрь", "4×10 (40), с 10 кг — 10/5/5/5"),
+            ("Декабрь", "4×10 (40)"),
+        ],
+        "Присед": [
+            ("Июль", "80/4×10"),
+            ("Август", "80/4×10"),
+            ("Октябрь", "70/4×10"),
+            ("Ноябрь", "80/4×10"),
+            ("Декабрь", "80/4×10"),
+        ],
+        "Бицепс (гантели)": [
+            ("Июль", "12.5 кг — 7/7/3"),
+            ("Август", "12.5 кг — 7/6/10/5"),
+            ("Сентябрь", "12.5 кг — 9/8/7/6 (30)"),
+            ("Октябрь", "15 кг — 5/7/7/7"),
+            ("Ноябрь", "15 кг — 4×8 (32)"),
+            ("Декабрь", "10 кг — 4×7 (стоя)"),
+        ],
+        "Бицепс (блок)": [
+            ("Июль", "40 кг — 4×10"),
+            ("Сентябрь", "45 кг — 40/10, 45/10, 45/7, 45/5"),
+            ("Октябрь", "50 кг — 1×10"),
+            ("Ноябрь", "45 кг — 4×10"),
+            ("Декабрь", "40 кг — 4×10"),
+        ],
+        "Плечи": [
+            ("Сентябрь", "сидя 27.5 кг — 4×10"),
+            ("Октябрь", "сидя 30 кг — 4×10; стоя 20 кг — 7"),
+            ("Ноябрь", "стоя 17.5 кг — 4×5; сидя 25 кг — 4×10"),
+            ("Декабрь", "сидя 50 кг (25×2) — 4×10"),
+        ],
+        "Спина": [
+            ("Сентябрь", "тяга сидя 50 кг — 4×10"),
+            ("Октябрь", "тяга сидя 55–60 кг; лёжа 35–40 кг"),
+            ("Ноябрь", "тяга сидя 55 кг — 4×10; лёжа 30 кг — 4×10"),
+            ("Декабрь", "тяга сидя 50 кг — 2×10; лёжа 40 кг — 3×10"),
+        ],
+        "Трицепс": [
+            ("Июль", "60 кг — 2×10, 1×6"),
+            ("Август", "55 кг — 3×10"),
+            ("Сентябрь", "55/60 кг — 10"),
+            ("Октябрь", "55 кг — 3×10"),
+            ("Ноябрь", "55 кг — 2×10"),
+            ("Декабрь", "50 кг — 3×10"),
+        ],
+        "Ноги": [
+            ("Июль", "присед 80/4×10"),
+            ("Август", "присед 80/4×10"),
+            ("Октябрь", "присед 70/4×10"),
+            ("Ноябрь", "присед 80/4×10; становая 60/3×10; жим ногами 100/2×10"),
+            ("Декабрь", "присед 80/4×10; становая 70/5/7/7 + 80/3; подъём ног 60/4×10; пресс 90/4×10"),
+        ],
+    }
+
+    for exercise, months in gym_data.items():
+        st.markdown(f"#### {exercise}")
+        for month, result in months:
+            st.markdown(f"- **{month}**: {result}")
+
+    st.markdown("### 🎯 Главные достижения года")
+    st.markdown("""
+- 🥇 **Жим лёжа:** 95×1 (ноябрь), попытка 100
+- 🥈 **Подтягивания:** 4×10 = 40 (стабильно), пик 42
+- 🥉 **Присед:** 80/4×10
+- 🏅 **Бицепс:** 15 кг × 4×8 (32)
+- 🏅 **Плечи сидя:** 30 кг × 4×10
+- 🏅 **Спина:** 55 кг × 4×10
+- 🏅 **Вес тела:** 74.5 кг (+1.9 кг)
+""")
+
+    st.markdown("### 📌 Что дальше (2027)")
+    st.markdown("""
+- Жим 100 кг — цель №1
+- Вес 80 кг — +5.5 кг
+- Подтягивания 4×11 — побить 40
+- Присед 85/4×10 — добавить 5 кг
+""")
+
+    st.markdown('<div class="section-sub" style="text-align:center; margin-top: 2rem;">🏋️ Год был сильным — впереди ещё больше!</div>', unsafe_allow_html=True)
+
+    render_editor()
 
     # Финал
     st.markdown(footer_html(), unsafe_allow_html=True)
