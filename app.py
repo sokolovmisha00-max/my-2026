@@ -2058,6 +2058,38 @@ header[data-testid="stHeader"], [data-testid="stToolbar"], [data-testid="stDecor
     .ny-media-row:hover, .ny-media-row:hover .ny-media-ico,
     .ny-thanks-card:hover, .ny-thanks-card:hover .ny-thanks-ava { transform: none; }
 }
+
+.ny-gym-table { display: flex; flex-direction: column; margin-top: 8px; border-radius: 10px; overflow: hidden; border: 1px solid rgba(255,200,80,0.15); }
+.ny-gym-tr { display: grid; grid-template-columns: 110px 1fr; gap: 12px; padding: 7px 12px; border-bottom: 1px dashed rgba(255,255,255,0.08); }
+.ny-gym-tr:last-child { border-bottom: none; }
+.ny-gym-tr--head { background: rgba(255,200,80,0.08); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; }
+.ny-gym-tr--head .ny-gym-td { color: rgba(255,209,102,0.75); font-weight: 600; }
+.ny-gym-td { font-size: 0.92rem; }
+.ny-gym-td--month { color: #ffd166; font-weight: 600; }
+.ny-gym-td--val { color: rgba(255,255,255,0.86); }
+
+.ny-gym-goals { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-top: 12px; }
+.ny-gym-goal { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,200,80,0.18); border-radius: 14px; padding: 14px 16px; }
+.ny-gym-goal-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+.ny-gym-goal-name { color: #ffd166; font-weight: 600; font-size: 0.95rem; }
+.ny-gym-goal-val { color: rgba(255,255,255,0.8); font-size: 0.85rem; }
+.ny-gym-goal-bar { height: 10px; background: rgba(255,255,255,0.08); border-radius: 6px; overflow: hidden; }
+.ny-gym-goal-fill { height: 100%; border-radius: 6px; transition: width 0.6s ease; }
+.ny-gym-goal-pct { margin-top: 6px; font-size: 0.8rem; color: rgba(255,255,255,0.6); text-align: right; }
+
+.ny-gym-grid { display: flex; flex-direction: column; margin: 14px 0 6px; border: 1px solid rgba(255,200,80,0.15); border-radius: 12px; overflow-x: auto; }
+.ny-gym-grid-row { display: grid; grid-template-columns: 150px repeat(6, minmax(110px, 1fr)); min-width: 820px; border-bottom: 1px dashed rgba(255,255,255,0.08); }
+.ny-gym-grid-row:last-child { border-bottom: none; }
+.ny-gym-grid-head { background: rgba(255,200,80,0.08); }
+.ny-gym-grid-cell { padding: 9px 12px; font-size: 0.85rem; color: rgba(255,255,255,0.86); border-right: 1px dashed rgba(255,255,255,0.06); }
+.ny-gym-grid-cell:last-child { border-right: none; }
+.ny-gym-grid-head .ny-gym-grid-cell { color: #ffd166; font-weight: 700; text-transform: uppercase; font-size: 0.72rem; letter-spacing: 0.05em; }
+.ny-gym-grid-cell--name { color: #ffd166; font-weight: 600; background: rgba(255,200,80,0.04); }
+
+.ny-gym-grid--two .ny-gym-grid-row { grid-template-columns: 160px 1fr; min-width: 0; }
+.ny-gym-grid--two .ny-gym-grid-cell { white-space: normal; word-break: break-word; }
+.ny-gym-grid { overflow-x: auto; }
+.ny-gym-grid-row { grid-template-columns: 140px repeat(6, minmax(95px, 1fr)); min-width: 740px; }
 </style>
 """
 
@@ -2530,6 +2562,190 @@ def thanks_html() -> str:
         )
     return '<div class="ny-thanks-grid">' + "".join(cards) + "</div>"
 
+
+def gym_html() -> str:
+    months = ["Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"]
+    gym_data = {
+        "Жим лёжа": {
+            "Июль": "60–85, 85×2", "Август": "80×3", "Сентябрь": "80×5, 85×1",
+            "Октябрь": "85×2, 90×1", "Ноябрь": "95×1, попытка 100", "Декабрь": "90×1",
+        },
+        "Подтягивания": {
+            "Июль": "12/12/10/8 (42)", "Август": "10/10/8/8 (36)", "Сентябрь": "4×10 (40)",
+            "Октябрь": "4×10 (40)", "Ноябрь": "4×10 (40), с 10 кг — 10/5/5/5", "Декабрь": "4×10 (40)",
+        },
+        "Присед": {
+            "Июль": "80/4×10", "Август": "80/4×10", "Октябрь": "70/4×10",
+            "Ноябрь": "80/4×10", "Декабрь": "80/4×10",
+        },
+        "Бицепс (гантели)": {
+            "Июль": "12.5 кг — 7/7/3", "Август": "12.5 кг — 7/6/10/5", "Сентябрь": "12.5 кг — 9/8/7/6 (30)",
+            "Октябрь": "15 кг — 5/7/7/7", "Ноябрь": "15 кг — 4×8 (32)", "Декабрь": "10 кг — 4×7 (стоя)",
+        },
+        "Бицепс (блок)": {
+            "Июль": "40 кг — 4×10", "Сентябрь": "45 кг — 40/10, 45/10, 45/7, 45/5",
+            "Октябрь": "50 кг — 1×10", "Ноябрь": "45 кг — 4×10", "Декабрь": "40 кг — 4×10",
+        },
+        "Плечи": {
+            "Сентябрь": "сидя 27.5 кг — 4×10", "Октябрь": "сидя 30 кг — 4×10; стоя 20 кг — 7",
+            "Ноябрь": "стоя 17.5 кг — 4×5; сидя 25 кг — 4×10", "Декабрь": "сидя 50 кг (25×2) — 4×10",
+        },
+        "Спина": {
+            "Сентябрь": "тяга сидя 50 кг — 4×10", "Октябрь": "тяга сидя 55–60 кг; лёжа 35–40 кг",
+            "Ноябрь": "тяга сидя 55 кг — 4×10; лёжа 30 кг — 4×10", "Декабрь": "тяга сидя 50 кг — 2×10; лёжа 40 кг — 3×10",
+        },
+        "Трицепс": {
+            "Июль": "60 кг — 2×10, 1×6", "Август": "55 кг — 3×10", "Сентябрь": "55/60 кг — 10",
+            "Октябрь": "55 кг — 3×10", "Ноябрь": "55 кг — 2×10", "Декабрь": "50 кг — 3×10",
+        },
+        "Ноги": {
+            "Июль": "присед 80/4×10", "Август": "присед 80/4×10", "Октябрь": "присед 70/4×10",
+            "Ноябрь": "присед 80/4×10; становая 60/3×10; жим ногами 100/2×10",
+            "Декабрь": "присед 80/4×10; становая 70/5/7/7 + 80/3; подъём ног 60/4×10; пресс 90/4×10",
+        },
+    }
+
+    head = (
+        '<div class="ny-gym-grid-row ny-gym-grid-head">'
+        '<div class="ny-gym-grid-cell ny-gym-grid-cell--name">Упражнение</div>'
+        + "".join(f'<div class="ny-gym-grid-cell">{esc(m)}</div>' for m in months)
+        + '</div>'
+    )
+
+    body = []
+    for exercise, by_month in gym_data.items():
+        cells = "".join(
+            f'<div class="ny-gym-grid-cell">{esc(by_month.get(m, "—"))}</div>'
+            for m in months
+        )
+        body.append(
+            '<div class="ny-gym-grid-row">'
+            f'<div class="ny-gym-grid-cell ny-gym-grid-cell--name">{esc(exercise)}</div>'
+            f'{cells}'
+            '</div>'
+        )
+
+    table = f'<div class="ny-gym-grid">{head}{"".join(body)}</div>'
+
+    achievements_rows = [
+        ("🥇 Жим лёжа", "95×1 (ноябрь), попытка 100"),
+        ("🥈 Подтягивания", "4×10 = 40 (стабильно), пик 42"),
+        ("🥉 Присед", "80/4×10"),
+        ("🏅 Бицепс", "15 кг × 4×8 (32)"),
+        ("🏅 Плечи сидя", "30 кг × 4×10"),
+        ("🏅 Спина", "55 кг × 4×10"),
+        ("🏅 Вес тела", "74.5 кг (+1.9 кг)"),
+    ]
+    achievements_body = "".join(
+        '<div class="ny-gym-grid-row ny-gym-grid-row--two">'
+        f'<div class="ny-gym-grid-cell ny-gym-grid-cell--name">{esc(name)}</div>'
+        f'<div class="ny-gym-grid-cell">{esc(val)}</div>'
+        '</div>'
+        for name, val in achievements_rows
+    )
+    achievements = (
+        '<div class="ny-media-row">'
+        '<div class="ny-media-ico">🎯</div>'
+        '<div class="ny-media-body">'
+        '<div class="ny-media-head"><span class="ny-media-title">Главные достижения года</span></div>'
+        '<div class="ny-gym-grid ny-gym-grid--two">'
+        '<div class="ny-gym-grid-row ny-gym-grid-row--two ny-gym-grid-head">'
+        '<div class="ny-gym-grid-cell ny-gym-grid-cell--name">Достижение</div>'
+        '<div class="ny-gym-grid-cell">Результат</div>'
+        '</div>'
+        f'{achievements_body}'
+        '</div></div></div>'
+    )
+
+    future_rows = [
+        ("Жим", "100 кг — цель №1"),
+        ("Вес", "80 кг — +5.5 кг"),
+        ("Подтягивания", "4×11 — побить 40"),
+        ("Присед", "85/4×10 — добавить 5 кг"),
+    ]
+    future_body = "".join(
+        '<div class="ny-gym-grid-row ny-gym-grid-row--two">'
+        f'<div class="ny-gym-grid-cell ny-gym-grid-cell--name">{esc(name)}</div>'
+        f'<div class="ny-gym-grid-cell">{esc(val)}</div>'
+        '</div>'
+        for name, val in future_rows
+    )
+    future = (
+        '<div class="ny-media-row">'
+        '<div class="ny-media-ico">📌</div>'
+        '<div class="ny-media-body">'
+        '<div class="ny-media-head"><span class="ny-media-title">Что дальше (2027)</span></div>'
+        '<div class="ny-gym-grid ny-gym-grid--two">'
+        '<div class="ny-gym-grid-row ny-gym-grid-row--two ny-gym-grid-head">'
+        '<div class="ny-gym-grid-cell ny-gym-grid-cell--name">Цель</div>'
+        '<div class="ny-gym-grid-cell">План</div>'
+        '</div>'
+        f'{future_body}'
+        '</div></div></div>'
+    )
+
+    return (
+        '<div class="ny-media-card"><div class="ny-media-list">'
+        + table + achievements + future +
+        '</div></div>'
+    )
+
+def build_gym_chart() -> go.Figure:
+    months = ["Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"]
+    bench = [85, 80, 85, 90, 95, 90]
+    pullups = [42, 36, 40, 40, 40, 40]
+
+    fig = go.Figure()
+    fig.add_trace(go.Scatter(
+        x=months, y=bench, mode="lines+markers+text",
+        name="Жим лёжа, кг",
+        line=dict(color="#ffd166", width=3),
+        marker=dict(size=9, color="#ffd166", line=dict(color="#1a1a2e", width=2)),
+        text=[str(v) for v in bench], textposition="top center",
+        textfont=dict(color="#ffd166", size=12),
+        hovertemplate="%{x}: %{y} кг<extra></extra>",
+    ))
+    fig.add_trace(go.Scatter(
+        x=months, y=pullups, mode="lines+markers+text",
+        name="Подтягивания, сумма",
+        line=dict(color="#5eead4", width=3, dash="dot"),
+        marker=dict(size=9, color="#5eead4", line=dict(color="#1a1a2e", width=2)),
+        text=[str(v) for v in pullups], textposition="bottom center",
+        textfont=dict(color="#5eead4", size=12),
+        hovertemplate="%{x}: %{y} раз<extra></extra>",
+    ))
+    fig.update_layout(
+        template="plotly_dark",
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
+        font=dict(color="#e8e6f0", size=13),
+        margin=dict(l=20, r=20, t=40, b=20),
+        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
+        xaxis=dict(showgrid=False, title=None),
+        yaxis=dict(gridcolor="rgba(255,255,255,0.08)", title=None, zeroline=False),
+        hovermode="x unified",
+    )
+    return fig
+
+
+def gym_goals_html() -> str:
+    goals = [
+        ("Жим лёжа", 95, 100, "кг", "#ffd166"),
+        ("Вес тела", 74.5, 80, "кг", "#5eead4"),
+        ("Подтягивания", 40, 44, "раз", "#f472b6"),
+    ]
+    cards = []
+    for name, cur, target, unit, color in goals:
+        pct = min(100, round(cur / target * 100))
+        cards.append(
+            '<div class="ny-gym-goal">'
+            f'<div class="ny-gym-goal-head"><span class="ny-gym-goal-name">{esc(name)}</span>'
+            f'<span class="ny-gym-goal-val">{cur} / {target} {unit}</span></div>'
+            f'<div class="ny-gym-goal-bar"><div class="ny-gym-goal-fill" style="width:{pct}%; background:{color};"></div></div>'
+            f'<div class="ny-gym-goal-pct">{pct}%</div>'
+            '</div>'
+        )
+    return '<div class="ny-gym-goals">' + "".join(cards) + "</div>"
 
 def footer_html() -> str:
     return (
@@ -3194,100 +3410,11 @@ def main() -> None:
         ),
         unsafe_allow_html=True,
     )
-
-    gym_data = {
-        "Жим лёжа": [
-            ("Июль", "60–85, 85×2"),
-            ("Август", "80×3"),
-            ("Сентябрь", "80×5, 85×1"),
-            ("Октябрь", "85×2, 90×1"),
-            ("Ноябрь", "95×1, попытка 100"),
-            ("Декабрь", "90×1"),
-        ],
-        "Подтягивания": [
-            ("Июль", "12/12/10/8 (42)"),
-            ("Август", "10/10/8/8 (36)"),
-            ("Сентябрь", "4×10 (40)"),
-            ("Октябрь", "4×10 (40)"),
-            ("Ноябрь", "4×10 (40), с 10 кг — 10/5/5/5"),
-            ("Декабрь", "4×10 (40)"),
-        ],
-        "Присед": [
-            ("Июль", "80/4×10"),
-            ("Август", "80/4×10"),
-            ("Октябрь", "70/4×10"),
-            ("Ноябрь", "80/4×10"),
-            ("Декабрь", "80/4×10"),
-        ],
-        "Бицепс (гантели)": [
-            ("Июль", "12.5 кг — 7/7/3"),
-            ("Август", "12.5 кг — 7/6/10/5"),
-            ("Сентябрь", "12.5 кг — 9/8/7/6 (30)"),
-            ("Октябрь", "15 кг — 5/7/7/7"),
-            ("Ноябрь", "15 кг — 4×8 (32)"),
-            ("Декабрь", "10 кг — 4×7 (стоя)"),
-        ],
-        "Бицепс (блок)": [
-            ("Июль", "40 кг — 4×10"),
-            ("Сентябрь", "45 кг — 40/10, 45/10, 45/7, 45/5"),
-            ("Октябрь", "50 кг — 1×10"),
-            ("Ноябрь", "45 кг — 4×10"),
-            ("Декабрь", "40 кг — 4×10"),
-        ],
-        "Плечи": [
-            ("Сентябрь", "сидя 27.5 кг — 4×10"),
-            ("Октябрь", "сидя 30 кг — 4×10; стоя 20 кг — 7"),
-            ("Ноябрь", "стоя 17.5 кг — 4×5; сидя 25 кг — 4×10"),
-            ("Декабрь", "сидя 50 кг (25×2) — 4×10"),
-        ],
-        "Спина": [
-            ("Сентябрь", "тяга сидя 50 кг — 4×10"),
-            ("Октябрь", "тяга сидя 55–60 кг; лёжа 35–40 кг"),
-            ("Ноябрь", "тяга сидя 55 кг — 4×10; лёжа 30 кг — 4×10"),
-            ("Декабрь", "тяга сидя 50 кг — 2×10; лёжа 40 кг — 3×10"),
-        ],
-        "Трицепс": [
-            ("Июль", "60 кг — 2×10, 1×6"),
-            ("Август", "55 кг — 3×10"),
-            ("Сентябрь", "55/60 кг — 10"),
-            ("Октябрь", "55 кг — 3×10"),
-            ("Ноябрь", "55 кг — 2×10"),
-            ("Декабрь", "50 кг — 3×10"),
-        ],
-        "Ноги": [
-            ("Июль", "присед 80/4×10"),
-            ("Август", "присед 80/4×10"),
-            ("Октябрь", "присед 70/4×10"),
-            ("Ноябрь", "присед 80/4×10; становая 60/3×10; жим ногами 100/2×10"),
-            ("Декабрь", "присед 80/4×10; становая 70/5/7/7 + 80/3; подъём ног 60/4×10; пресс 90/4×10"),
-        ],
-    }
-
-    for exercise, months in gym_data.items():
-        st.markdown(f"#### {exercise}")
-        for month, result in months:
-            st.markdown(f"- **{month}**: {result}")
-
-    st.markdown("### 🎯 Главные достижения года")
-    st.markdown("""
-- 🥇 **Жим лёжа:** 95×1 (ноябрь), попытка 100
-- 🥈 **Подтягивания:** 4×10 = 40 (стабильно), пик 42
-- 🥉 **Присед:** 80/4×10
-- 🏅 **Бицепс:** 15 кг × 4×8 (32)
-- 🏅 **Плечи сидя:** 30 кг × 4×10
-- 🏅 **Спина:** 55 кг × 4×10
-- 🏅 **Вес тела:** 74.5 кг (+1.9 кг)
-""")
-
-    st.markdown("### 📌 Что дальше (2027)")
-    st.markdown("""
-- Жим 100 кг — цель №1
-- Вес 80 кг — +5.5 кг
-- Подтягивания 4×11 — побить 40
-- Присед 85/4×10 — добавить 5 кг
-""")
-
-    st.markdown('<div class="section-sub" style="text-align:center; margin-top: 2rem;">🏋️ Год был сильным — впереди ещё больше!</div>', unsafe_allow_html=True)
+    st.markdown(gym_html(), unsafe_allow_html=True)
+    st.markdown("### 📈 Динамика года")
+    show_chart(build_gym_chart())
+    st.markdown("### 🎯 Цели 2027 — прогресс")
+    st.markdown(gym_goals_html(), unsafe_allow_html=True)
 
     render_editor()
 
