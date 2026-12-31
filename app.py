@@ -75,7 +75,7 @@ STUDY_EVENTS = [
     {
         "date": "02.12",
         "icon": "📄",
-        "title": "Статья ВАК",
+        "title": "Статья РИНЦ",
         "text": "Сдана — главный научный результат года.",
         "status": "Сдана",
         "tone": "gold",
@@ -172,7 +172,7 @@ GOALS = [
 
 # 6. Достижения года: (эмодзи, заголовок, подпись)
 ACHIEVEMENTS = [
-    ("📝", "Статья ВАК", "сдал 02.12"),
+    ("📝", "Статья РИНЦ", "отправил 02.12"),
     ("🎲", "Коллекция настолок", "38 884 ₽ → 93 754 ₽"),
     ("🎤", "Конференции", "12.09 и 13.09"),
     ("🤝", "Встреча с научным", "23.09 · научный руководитель"),
@@ -180,6 +180,12 @@ ACHIEVEMENTS = [
     ("🎁", "Подарки важным людям", "все получили своё"),
     ("🎧", "Начал аудиокнигу", "запись уже в работе"),
     ("🎲", "Приложение для игр", "сделал к Новому году"),
+
+    ("🎲", "Первый раз в D&D", "23.12 — ДнД-клуб, первое погружение"),
+    ("💻", "Начал изучать OpenCode", "12.09 — создание сайтов и автоматизация"),
+    ("👓", "Купил новые очки", "02.09 — обновление зрения"),
+    ("🦌", "Кормил оленей", "21.09 — Городец, контакт с природой"),
+    ("🎬", "Первый год без КВН", "2026 — год без КВН, но с новыми увлечениями"),
 ]
 
 # 7. Случайные моменты года (note — необязательная пометка к моменту)
@@ -373,7 +379,7 @@ GIFTS = [
 
 # 13. Учёба и работа: иконка, название, статус, тон бейджа, подробность
 STUDY_WORK = [
-    {"icon": "📝", "title": "Статья ВАК", "status": "сдана 02.12", "tone": "gold", "text": "главный научный итог года"},
+    {"icon": "📝", "title": "Статья РИНЦ", "status": "сдана 02.12", "tone": "gold", "text": "главный научный итог года"},
     {"icon": "🎧", "title": "Аудиокнига", "status": "в работе", "tone": "violet", "text": "перенесена на праздники — вернёмся совсем скоро"},
     {"icon": "🎤", "title": "Конференции", "status": "12.09 · 13.09", "tone": "gold", "text": "Совет молодёжи (12.09) и Новосибирск (13.09)"},
     {"icon": "🤝", "title": "Встреча с научным", "status": "23.09", "tone": "gold", "text": "сверили планы и направление"},
@@ -404,7 +410,7 @@ HOME_ITEMS = [
 # 16. Топ-5 побед года: медаль, тон, место, бейдж, заголовок, описание
 TOP_WINS = [
     {"medal": "🥇", "tone": "first", "place": "1 место", "badge": "02.12",
-     "title": "Статья ВАК сдана", "text": "главный научный итог года — и большой шаг к защите"},
+     "title": "Статья РИНЦ отправлена", "text": "главный научный итог года — и большой шаг к защите"},
     {"medal": "🥈", "tone": "second", "place": "2 место", "badge": "экономия 54 870 ₽",
      "title": "Коллекция настолок выросла до 93 754 ₽", "text": "41 игра на полке — и всё это любимое хобби"},
     {"medal": "🥉", "tone": "third", "place": "3 место", "badge": "13.11",
@@ -435,6 +441,12 @@ MEDIA = [
     {"emoji": "🎬", "type": "кино", "tone": "movie", "title": "«Одиссея»", "note": "кино, 08.08"},
     {"emoji": "🕷️", "type": "кино", "tone": "movie", "title": "«Человек-паук 4»", "note": "кино"},
     {"emoji": "🎲", "type": "история года", "tone": "story", "title": "«Вечная зима»", "note": "настолка, но стала историей года"},
+
+    {"emoji": "🎵", "type": "песня", "tone": "music", "title": "Ваня Дмитриенко — «Ртуть»", "note": "песня года"},
+    {"emoji": "🕷️", "type": "кино", "tone": "movie", "title": "«Человек-паук 4»", "note": "фильм года"},
+    {"emoji": "📺", "type": "сериал", "tone": "series", "title": "Не смотрел", "note": "сериал года — пауза"},
+    {"emoji": "🎲", "type": "настолка", "tone": "board", "title": "Unmatched", "note": "настольная игра года"},
+    {"emoji": "🎮", "type": "игра", "tone": "game", "title": "Marvel Rivals", "note": "игра на ПК года"},
 ]
 
 # 19. Спасибо тем, кто был рядом: эмодзи, имя, тёплые слова
@@ -2104,6 +2116,30 @@ div[data-testid="stButton"] button:hover {
     background: rgba(255, 200, 80, 0.22) !important;
     border-color: rgba(255, 200, 80, 0.6) !important;
 }
+
+.ny-dates-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin-top: 12px; }
+.ny-date-card { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,200,80,0.18); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; transition: border-color 0.2s ease, transform 0.2s ease; }
+.ny-date-card:hover { border-color: rgba(255,200,80,0.5); transform: translateY(-2px); }
+.ny-date-ico { font-size: 1.3rem; line-height: 1; }
+.ny-date-day { color: #ffd166; font-weight: 700; font-size: 0.95rem; letter-spacing: 0.02em; }
+.ny-date-text { color: rgba(255,255,255,0.85); font-size: 0.85rem; line-height: 1.35; }
+
+/* --- Раздел 21: До / После --- */
+.ny-ba-grid { display: flex; flex-direction: column; gap: 14px; margin-top: 14px; }
+.ny-ba-card { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,200,80,0.18); border-radius: 16px; padding: 14px 16px; }
+.ny-ba-title { color: #ffd166; font-weight: 700; font-size: 0.98rem; margin-bottom: 10px; }
+.ny-ba-row { display: grid; grid-template-columns: 1fr 28px 1fr; gap: 10px; align-items: stretch; }
+.ny-ba-before, .ny-ba-after { border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; }
+.ny-ba-before { background: rgba(255,255,255,0.03); border: 1px dashed rgba(255,255,255,0.14); }
+.ny-ba-after { background: rgba(255,200,80,0.08); border: 1px solid rgba(255,200,80,0.35); }
+.ny-ba-tag { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.08em; color: rgba(255,255,255,0.55); font-weight: 700; }
+.ny-ba-tag--gold { color: #ffd166; }
+.ny-ba-text { font-size: 0.88rem; line-height: 1.35; color: rgba(255,255,255,0.88); }
+.ny-ba-arrow { display: flex; align-items: center; justify-content: center; color: #ffd166; font-size: 1.2rem; font-weight: 700; }
+@media (max-width: 760px) {
+  .ny-ba-row { grid-template-columns: 1fr; }
+  .ny-ba-arrow { transform: rotate(90deg); padding: 2px 0; }
+}
 </style>
 """
 
@@ -2761,6 +2797,46 @@ def gym_goals_html() -> str:
         )
     return '<div class="ny-gym-goals">' + "".join(cards) + "</div>"
 
+def before_after_html() -> str:
+    pairs = [
+        ("🚗 Вождение",
+         "Не умел водить, не было прав.",
+         "Прошёл 15+ занятий, сдал теорию, попытка экзамена ГАИ (пересдача в 2027)."),
+        ("🎓 Учёба / наука",
+         "Не было статей.",
+         "Статья РИНЦ отправлена, начата аудиокнига, автореферат, конференции (12.09, 13.09)."),
+        ("🎲 Настолки",
+         "Несколько игр.",
+         "Коллекция из 41 игры на 93 754 ₽ (потрачено 38 884 ₽, экономия 54 870 ₽)."),
+        ("💪 Физическая форма",
+         "Вес 72.6 кг, жим 85×2.",
+         "Вес 74.5 кг, жим 95×1 (попытка 100), подтягивания 4×10, присед 80/4×10."),
+        ("🏠 Быт / ремонт",
+         "Ремонт не начат.",
+         "Ванна готова, обои и полы в процессе, стиралка установлена, кровать собрана."),
+        ("❤️ Личное / творчество",
+         "Не было ежедневника, не было приложения.",
+         "Ежедневник (13.07), новогоднее приложение для игр (30.12), первый раз в D&D (23.12), концерт Стервелла (24.05)."),
+        ("📅 Привычки / дисциплина",
+         "Не было системы.",
+         "Система зон, целей, отчётов, 200+ задач выполнено."),
+    ]
+
+    cards = []
+    for title, before, after in pairs:
+        cards.append(
+            '<div class="ny-ba-card">'
+            f'<div class="ny-ba-title">{esc(title)}</div>'
+            '<div class="ny-ba-row">'
+            f'<div class="ny-ba-before"><span class="ny-ba-tag">До</span><span class="ny-ba-text">{esc(before)}</span></div>'
+            '<div class="ny-ba-arrow">→</div>'
+            f'<div class="ny-ba-after"><span class="ny-ba-tag ny-ba-tag--gold">После</span><span class="ny-ba-text">{esc(after)}</span></div>'
+            '</div>'
+            '</div>'
+        )
+
+    return '<div class="ny-ba-grid">' + "".join(cards) + '</div>'
+
 def footer_html() -> str:
     return (
         '<div class="ny-footer">'
@@ -3167,6 +3243,58 @@ def main() -> None:
     st.markdown(snow_layer(), unsafe_allow_html=True)
     st.markdown(hero_html(), unsafe_allow_html=True)
 
+    # 00. 📅 Основные даты 2026
+    st.markdown(
+        section_head(
+            "00", "📅 Основные даты 2026",
+            "Ключевые события года — дата и событие.",
+        ),
+        unsafe_allow_html=True,
+    )
+    dates_2026 = [
+        ("29.01", "Начал учиться на права", "🚗"),
+        ("~20.02", "Турнир на работе по настольному теннису", "🏓"),
+        ("25.02", "Сертификат «Введение в Python» (Атомэнергопроект / Росатом)", "🎓"),
+        ("24.05", "Концерт Стервелла (любимый исполнитель)", "🎵"),
+        ("12.05", "1080 минут слушал музыку", "🎵"),
+        ("13.07", "Старт ежедневника", "📓"),
+        ("15.07", "Купил телефон + личная статья сдана", "📱"),
+        ("18.07", "ДР Доминика", "🎂"),
+        ("19.07", "ДР Паши", "🎂"),
+        ("27.07", "Начало отпуска + цветы коллеге", "🌴"),
+        ("08.08", "Субботник на озере + «Одиссея» с подругой", "🏞️"),
+        ("13.08", "Внутренний экзамен сдан", "📝"),
+        ("14.08", "Горячая вода появилась", "🚿"),
+        ("22.08", "Праздник на даче", "🏡"),
+        ("12.09", "Конференция Совета молодёжи", "🎤"),
+        ("12.09", "Начал изучать OpenCode и создание сайтов", "💻"),
+        ("13.09", "Конференция в Новосибирске", "🎤"),
+        ("14.09", "Внутренний экзамен по теории сдан", "📝"),
+        ("19.09", "Теория ГИБДД", "📝"),
+        ("21.09", "Кормил оленей (Городец)", "🦌"),
+        ("23.09", "Встреча с научным руководителем", "📚"),
+        ("сентябрь", "Убрали озеро Сортировочное", "🧹"),
+        ("13.11", "Защита работы на конференции", "🎤"),
+        ("15.11", "Праздник", "🎉"),
+        ("30.11", "День здоровья (сдача анализов)", "💊"),
+        ("02.12", "Статья РИНЦ отправлена (не ВАК!)", "📄"),
+        ("23.12", "ДР с друзьями (ДнД-клуб, первый раз в D&D)", "🎲"),
+        ("24.12", "Отмечание на работе", "🎉"),
+        ("25.12", "Корпоратив", "🎉"),
+        ("27.12", "ДР с родителями", "🎂"),
+        ("29.12", "Экзамен ГАИ (не сдан)", "📝"),
+        ("30.12", "Новогоднее приложение для игр", "🎮"),
+        ("31.12", "Новый год", "🎄"),
+    ]
+    date_cards = "".join(
+        '<div class="ny-date-card">'
+        f'<div class="ny-date-ico">{icon}</div>'
+        f'<div class="ny-date-day">{esc(date)}</div>'
+        f'<div class="ny-date-text">{esc(event)}</div>'
+        '</div>'
+        for date, event, icon in dates_2026
+    )
+    st.markdown(f'<div class="ny-dates-grid">{date_cards}</div>', unsafe_allow_html=True)
     # 01. Вождение
     _key01 = "sec01"
     _c01 = is_collapsed(_key01)
@@ -3220,7 +3348,7 @@ def main() -> None:
             st.markdown(
                 section_head(
                     "02", "🎓 Учёба / аспирантура",
-                    "Статья ВАК сдана, конференции позади, встреча с научным — в сентябре. А аудиокнига ждёт праздников.",
+                    "Статья РИНЦ отправлена, конференции позади, встреча с научным — в сентябре. А аудиокнига ждёт праздников.",
                 ),
                 unsafe_allow_html=True,
             )
@@ -3508,7 +3636,7 @@ def main() -> None:
     _c16 = is_collapsed(_key16)
     _col1, _col2 = st.columns([8, 2])
     with _col1:
-        st.markdown(section_head("16", "🏆 Топ-5 побед года", "Пять достижений, которыми хочется гордиться: от статьи ВАК до приложения за один вечер."), unsafe_allow_html=True)
+        st.markdown(section_head("16", "🏆 Топ-5 побед года", "Пять достижений, которыми хочется гордиться: от статьи РИНЦ до приложения за один вечер."), unsafe_allow_html=True)
     with _col2:
         if st.button("Свернуть ▲" if not _c16 else "Развернуть ▼", key="tog16", use_container_width=True):
             toggle_section(_key16)
@@ -3579,6 +3707,23 @@ def main() -> None:
     st.markdown("### 🎯 Цели 2027 — прогресс")
     st.markdown(gym_goals_html(), unsafe_allow_html=True)
 
+    # 21. 🔄 До / После 2026
+    _key21 = "sec21"
+    _c21 = is_collapsed(_key21)
+    _col1, _col2 = st.columns([8, 2])
+    with _col1:
+        st.markdown(
+            section_head(
+                "21", "🔄 До / После 2026",
+                "Что изменилось за год: было — стало.",
+            ),
+            unsafe_allow_html=True,
+        )
+    with _col2:
+        if st.button("Свернуть ▲" if not _c21 else "Развернуть ▼", key="tog21", use_container_width=True):
+            toggle_section(_key21)
+    if not _c21:
+        st.markdown(before_after_html(), unsafe_allow_html=True)
     render_editor()
 
     # Финал
