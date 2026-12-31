@@ -271,72 +271,131 @@ PEOPLE = [
     },
 ]
 
-# 11. Хроника года: месяц, номер, эмодзи, 3 ключевых события и строка «Ещё»
+# 11. Хроника года: месяц, номер, эмодзи и 2–4 события
 # У события: date (необязательно), title, text, tone (необязательно: red / gold)
 CHRONICLE = [
     {
         "month": "Июнь", "num": "06", "emoji": "🌿",
         "events": [
-            {"title": "Идея ежедневника", "text": "первые шаги — идея зародилась раньше, а старт 13.07"},
-            {"title": "Планирование отпуска", "text": "наметили отпуск на июль"},
-            {"title": "Первые настолки в коллекции", "text": "начало коллекции — Unmatched"},
+            {"title": "Начало пути", "text": "первые мысли о ежедневнике"},
+            {"title": "Первые настолки", "text": "Unmatched — с него начинается коллекция"},
         ],
-        "extra": "",
     },
     {
         "month": "Июль", "num": "07", "emoji": "🏖️",
         "events": [
             {"date": "13.07", "title": "Старт ежедневника", "text": "«Бро, сможешь работать как ежедневник?»"},
-            {"date": "15.07", "title": "Первая личная статья", "text": "сдана — начало научного пути"},
-            {"date": "26–27.07", "title": "Вождение №1 и №2", "text": "первые занятия за рулём"},
+            {"date": "15.07", "title": "Личная статья сдана", "text": "первая личная статья — начало научного пути"},
+            {"date": "18–19.07", "title": "Дни рождения Доминика и Паши", "text": "Доминик — 18.07, Паша — 19.07"},
+            {"date": "26–27.07", "title": "Вождение №1 и №2", "text": "первые занятия за рулём · 27.07 — начало отпуска"},
         ],
-        "extra": "Дни рождения: Доминик (18.07) и Паша (19.07) · начало отпуска (27.07) · цветы коллеге (27.07)",
     },
     {
         "month": "Август", "num": "08", "emoji": "🌊",
         "events": [
             {"date": "04.08", "title": "Вождение №4", "text": "продолжаем набирать часы за рулём"},
-            {"date": "13.08", "title": "Внутренний экзамен сдан", "text": "ещё один шаг к цели"},
-            {"date": "22.08", "title": "Праздник на даче", "text": "лето, близкие и тёплый вечер"},
+            {"date": "08.08", "title": "Субботник на озере и «Одиссея» с подругой", "text": "день у воды и в хорошей компании"},
+            {"date": "13–14.08", "title": "Внутренний экзамен сдан", "text": "13.08 — экзамен сдан · 14.08 — появилась горячая вода"},
+            {"date": "22.08 · 31.08", "title": "Праздник на даче и запись на вождение", "text": "лето, близкие и тёплый вечер · запись на вождение"},
         ],
-        "extra": "Субботник на озере и «Одиссея» с подругой (08.08) · горячая вода появилась (14.08) · запись на вождение (31.08)",
     },
     {
         "month": "Сентябрь", "num": "09", "emoji": "🎤",
         "events": [
+            {"date": "02.09", "title": "Вождение №5 и очки забраны", "text": "пятое занятие за рулём · очки наконец забраны"},
             {"date": "12–13.09", "title": "Две конференции", "text": "Совет молодёжи (12.09) и Новосибирск (13.09)"},
-            {"date": "14.09 · 19.09", "title": "Экзамены по теории", "text": "внутренний экзамен сдан (14.09), теория ГИБДД — 19.09"},
-            {"date": "23.09", "title": "Встреча с научным руководителем", "text": "сверили планы и направление"},
+            {"date": "14.09", "title": "Внутренний экзамен по теории сдан", "text": "ещё одна ступенька позади"},
+            {"date": "19.09 · 23.09", "title": "Теория ГИБДД и встреча с научным", "text": "теория ГИБДД (19.09) · встреча с научным руководителем (23.09)"},
         ],
-        "extra": "Вождение №5 (02.09) · очки забраны (02.09)",
     },
     {
         "month": "Октябрь", "num": "10", "emoji": "🍁",
         "events": [
             {"date": "03.10", "title": "Вождение №10", "text": "десяток занятий позади"},
             {"date": "каждый чт", "title": "Максидом", "text": "поездки каждый четверг — уже традиция"},
-            {"title": "Подготовка к экзамену ГАИ", "text": "начали готовиться к главному испытанию"},
+            {"title": "Начало подготовки к ГАИ", "text": "первые шаги перед главным экзаменом"},
         ],
-        "extra": "",
     },
     {
         "month": "Ноябрь", "num": "11", "emoji": "🎓",
         "events": [
             {"date": "13.11", "title": "Защита работы на конференции", "text": "выступил и защитил исследование"},
-            {"date": "15.11", "title": "Праздник", "text": "повод собраться и отметить вместе"},
             {"date": "14.11 · 23.11 · 28.11", "title": "Вождение №11–14", "text": "ещё четыре занятия перед экзаменом"},
+            {"date": "15.11", "title": "Праздник", "text": "повод собраться и отметить вместе"},
+            {"date": "06.09 · 30.09", "title": "Оплата «Кинфайра»", "text": "настолка из предзаказа — оплачено"},
         ],
-        "extra": "Оплата «Кинфайра» (06.09 и 30.09) · первые предзаказы настолок: «Золотой век» и «Кинфайр»",
     },
     {
         "month": "Декабрь", "num": "12", "emoji": "🎄", "wide": True,
         "events": [
-            {"date": "23–27.12", "title": "Дни рождения и праздники", "text": "с друзьями (23.12), на работе (24.12), корпоратив (25.12), с родителями (27.12)"},
+            {"date": "23–27.12", "title": "Дни рождения и праздники", "text": "с друзьями (23.12) · на работе (24.12) · корпоратив (25.12) · с родителями (27.12)"},
             {"date": "29.12", "title": "Экзамен ГАИ", "text": "не сдан — пересдача в 2027, всё получится", "tone": "red"},
             {"title": "Подарки близким", "text": "Алёна, Настя, Вера, Рамиль, Тайный Санта, родители"},
+            {"title": "Новогоднее приложение для игр", "text": "то, что ты сейчас читаешь 🎄"},
         ],
-        "extra": "Новогоднее приложение для игр — то, что ты сейчас читаешь 🎄",
     },
+]
+
+# 12. Подарки и люди: имя, эмодзи, список подарков (эмодзи, название)
+GIFTS = [
+    {
+        "name": "Алёна", "emoji": "🙋‍♀️",
+        "items": [("👕", "футболка"), ("🥤", "протеин"), ("🔦", "фонарик"), ("💌", "открытка"), ("🧀", "протеиновый сыр")],
+    },
+    {
+        "name": "Настя", "emoji": "👧",
+        "items": [("👕", "футболка"), ("🥤", "протеин"), ("🔦", "фонарик"), ("💌", "открытка"), ("🧀", "протеиновый сыр")],
+    },
+    {
+        "name": "Вера", "emoji": "👩",
+        "items": [("📖", "«Исторический детектив»"), ("🔦", "фонарик"), ("💌", "открытка")],
+    },
+    {
+        "name": "Рамиль", "emoji": "💪",
+        "items": [("🥤", "протеин"), ("🔦", "фонарик"), ("💌", "открытка")],
+    },
+    {
+        "name": "Тайный Санта", "emoji": "🎅",
+        "items": [("💊", "L-карнитин"), ("💌", "открытка")],
+    },
+    {
+        "name": "Родители", "emoji": "👨‍👩‍👧",
+        "items": [("⌚", "часы Honor"), ("💌", "открытка")],
+    },
+    {
+        "name": "Папа", "emoji": "🏒",
+        "items": [("🏒", "хоккей"), ("💌", "открытка")],
+    },
+]
+
+# 13. Учёба и работа: иконка, название, статус, тон бейджа, подробность
+STUDY_WORK = [
+    {"icon": "📝", "title": "Статья ВАК", "status": "сдана 02.12", "tone": "gold", "text": "главный научный итог года"},
+    {"icon": "🎧", "title": "Аудиокнига", "status": "в работе", "tone": "violet", "text": "перенесена на праздники — вернёмся совсем скоро"},
+    {"icon": "🎤", "title": "Конференции", "status": "12.09 · 13.09", "tone": "gold", "text": "Совет молодёжи (12.09) и Новосибирск (13.09)"},
+    {"icon": "🤝", "title": "Встреча с научным", "status": "23.09", "tone": "gold", "text": "сверили планы и направление"},
+    {"icon": "📚", "title": "Автореферат", "status": "начата структура", "tone": "violet", "text": "структура уже намечена — впереди большой текст"},
+    {"icon": "🛡️", "title": "Защита работы на конференции", "status": "13.11", "tone": "gold", "text": "выступил и защитил исследование"},
+    {"icon": "🛠️", "title": "Ремонт", "status": "в процессе", "tone": "violet", "text": "ванна готова · обои и полы в процессе"},
+    {"icon": "🩺", "title": "Здоровье", "status": "анализы сданы", "tone": "mint", "text": "витамин D · плечо"},
+]
+
+# 14. Инсайты и цитаты года
+QUOTES = [
+    "Цена вещи — это её стоимость, делённая на время использования, минус цена продажи",
+    "Чем больше ты понимаешь в теме, тем более открыт к ней",
+    "В целом неплохо, это я уже для приличия ругаюсь",
+    "Любимый артист — это тот, который в определённый момент жизни смог сильнее всего усилить твои эмоции",
+]
+
+# 15. Быт и ремонт: название, эмодзи, статус, тон (done — готово, process — в процессе)
+HOME_ITEMS = [
+    {"name": "Ванна", "emoji": "🛁", "status": "готова", "tone": "done"},
+    {"name": "Обои", "emoji": "🖼️", "status": "в процессе", "tone": "process"},
+    {"name": "Полы", "emoji": "🪵", "status": "в процессе", "tone": "process"},
+    {"name": "Стиралка", "emoji": "🧺", "status": "установлена", "tone": "done"},
+    {"name": "Кровать", "emoji": "🛏️", "status": "собрана", "tone": "done"},
+    {"name": "Холодильник", "emoji": "🧊", "status": "забран", "tone": "done"},
 ]
 
 # Снежинки: (left %, размер px, длительность с, задержка с, снос px, символ, золотая)
@@ -1043,7 +1102,7 @@ header[data-testid="stHeader"], [data-testid="stToolbar"], [data-testid="stDecor
 }
 .ny-chron-extra b { font-weight: 700; color: var(--gold-2); }
 .ny-chron-events--row {
-    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 24px;
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 24px;
 }
 .ny-chron-events--row .ny-chron-item::before { display: none; }
 
@@ -1071,15 +1130,213 @@ header[data-testid="stHeader"], [data-testid="stToolbar"], [data-testid="stDecor
 }
 .ny-chron-finish-sub { margin-top: 8px; font-size: .8rem; color: var(--muted); }
 
+/* --- 12. Подарки и люди --- */
+.ny-gifts-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.ny-gift-card, .ny-gift-summary {
+    position: relative; overflow: hidden; box-sizing: border-box; height: 100%;
+    display: flex; flex-direction: column; padding: 18px 16px 16px; border-radius: 20px;
+    background:
+        radial-gradient(200px 130px at 100% 0%, rgba(246, 196, 83, .15), transparent 72%),
+        linear-gradient(160deg, rgba(48, 43, 99, .6), rgba(20, 17, 48, .9));
+    border: 1px solid rgba(246, 196, 83, .4);
+    box-shadow: 0 22px 50px -34px rgba(0, 0, 0, .95), inset 0 1px 0 rgba(255, 255, 255, .06);
+    transition: transform .22s ease, border-color .22s ease, box-shadow .22s ease;
+    animation: ny-rise .6s cubic-bezier(.2, .8, .2, 1) backwards;
+}
+.ny-gift-card::before, .ny-gift-summary::before {
+    content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px;
+    background: linear-gradient(90deg, transparent, rgba(246, 196, 83, .8), transparent); opacity: .7;
+}
+.ny-gift-card:hover, .ny-gift-summary:hover {
+    transform: translateY(-5px); border-color: rgba(246, 196, 83, .85);
+    box-shadow: 0 30px 60px -30px rgba(246, 196, 83, .5), 0 22px 50px -36px rgba(0, 0, 0, .95);
+}
+.ny-gift-head { display: flex; align-items: center; gap: 10px; }
+.ny-gift-ava {
+    flex: none; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center;
+    font-size: 21px; line-height: 1; border-radius: 50%;
+    background: radial-gradient(circle at 32% 26%, rgba(246, 196, 83, .38), rgba(15, 12, 41, .88) 72%);
+    border: 2px solid #f6c453;
+    box-shadow: 0 0 0 3px rgba(246, 196, 83, .14), 0 10px 22px -10px rgba(246, 196, 83, .75);
+    transition: transform .25s ease, box-shadow .25s ease;
+}
+.ny-gift-card:hover .ny-gift-ava {
+    transform: rotate(-6deg) scale(1.08);
+    box-shadow: 0 0 0 4px rgba(246, 196, 83, .2), 0 12px 26px -10px rgba(246, 196, 83, .9);
+}
+.ny-gift-name { font-size: 1rem; font-weight: 800; line-height: 1.22; color: #fff; overflow-wrap: break-word; }
+.ny-gift-count {
+    margin-top: 2px; font-size: .62rem; font-weight: 700; letter-spacing: .1em;
+    text-transform: uppercase; color: var(--gold);
+}
+.ny-gift-chips {
+    display: flex; flex-wrap: wrap; gap: 6px; margin-top: 13px; padding-top: 12px;
+    border-top: 1px dashed rgba(246, 196, 83, .22);
+}
+.ny-gift-chip {
+    display: inline-flex; align-items: center; gap: 5px; padding: 5px 9px; border-radius: 999px;
+    font-size: .76rem; font-weight: 600; line-height: 1.3; color: #ece7db;
+    background: rgba(255, 255, 255, .055); border: 1px solid rgba(246, 196, 83, .22);
+}
+.ny-gift-chip--card {
+    color: #1c1200; font-weight: 700;
+    background: linear-gradient(135deg, #ffe08a, #f6c453); border-color: rgba(246, 196, 83, .78);
+}
+.ny-gift-summary {
+    border-color: rgba(246, 196, 83, .56);
+    background:
+        radial-gradient(240px 160px at 100% 0%, rgba(246, 196, 83, .24), transparent 72%),
+        radial-gradient(220px 160px at 0% 100%, rgba(168, 85, 247, .18), transparent 72%),
+        linear-gradient(150deg, rgba(48, 43, 99, .66), rgba(15, 12, 41, .94));
+}
+.ny-gift-summary-kicker { font-size: .64rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: var(--gold); }
+.ny-gift-summary-value {
+    margin-top: 8px; font-size: 2.7rem; font-weight: 900; line-height: 1;
+    background: linear-gradient(95deg, #ffe08a, #f6c453);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.ny-gift-summary-label { margin-top: 5px; font-size: .9rem; font-weight: 800; line-height: 1.35; color: #f1ecdf; }
+.ny-gift-summary-text {
+    margin-top: auto; padding-top: 12px; border-top: 1px dashed rgba(255, 255, 255, .09);
+    font-size: .76rem; line-height: 1.5; color: var(--muted);
+}
+
+/* --- 13. Учёба и работа --- */
+.ny-status-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.ny-status-card {
+    position: relative; overflow: hidden; box-sizing: border-box; height: 100%;
+    display: flex; align-items: flex-start; gap: 13px; padding: 17px 18px 16px; border-radius: 20px;
+    background:
+        radial-gradient(220px 140px at 100% 0%, rgba(246, 196, 83, .13), transparent 72%),
+        linear-gradient(160deg, rgba(48, 43, 99, .6), rgba(20, 17, 48, .9));
+    border: 1px solid rgba(246, 196, 83, .38);
+    box-shadow: 0 22px 50px -34px rgba(0, 0, 0, .95), inset 0 1px 0 rgba(255, 255, 255, .06);
+    transition: transform .22s ease, border-color .22s ease, box-shadow .22s ease;
+    animation: ny-rise .6s cubic-bezier(.2, .8, .2, 1) backwards;
+}
+.ny-status-card::before {
+    content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px;
+    background: linear-gradient(90deg, transparent, rgba(246, 196, 83, .8), transparent); opacity: .7;
+}
+.ny-status-card:hover {
+    transform: translateY(-4px); border-color: rgba(246, 196, 83, .85);
+    box-shadow: 0 28px 58px -30px rgba(246, 196, 83, .5), 0 22px 50px -36px rgba(0, 0, 0, .95);
+}
+.ny-status-icon {
+    flex: none; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center;
+    font-size: 20px; line-height: 1; border-radius: 14px;
+    background: radial-gradient(circle at 32% 26%, rgba(246, 196, 83, .34), rgba(15, 12, 41, .88) 72%);
+    border: 1.5px solid rgba(246, 196, 83, .75);
+    box-shadow: 0 0 0 3px rgba(246, 196, 83, .1), 0 10px 22px -12px rgba(246, 196, 83, .7);
+    transition: transform .25s ease;
+}
+.ny-status-card:hover .ny-status-icon { transform: rotate(-6deg) scale(1.06); }
+.ny-status-body { flex: 1; min-width: 0; }
+.ny-status-title {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 5px 8px;
+    font-size: .96rem; font-weight: 800; line-height: 1.3; color: #fff;
+}
+.ny-status-badge {
+    display: inline-block; padding: 3px 9px; border-radius: 999px; white-space: nowrap;
+    font-size: .66rem; font-weight: 800; letter-spacing: .03em; line-height: 1.35;
+}
+.ny-status-badge--gold { color: #ffe08a; background: rgba(246, 196, 83, .12); border: 1px solid rgba(246, 196, 83, .4); }
+.ny-status-badge--violet { color: #dcc6ff; background: rgba(168, 85, 247, .16); border: 1px solid rgba(168, 85, 247, .42); }
+.ny-status-badge--mint { color: #9be8cc; background: rgba(126, 224, 184, .12); border: 1px solid rgba(126, 224, 184, .36); }
+.ny-status-text { margin-top: 5px; font-size: .81rem; line-height: 1.48; color: var(--muted); }
+
+/* --- 14. Инсайты и цитаты --- */
+.ny-quotes-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.ny-quote-card {
+    position: relative; overflow: hidden; box-sizing: border-box; height: 100%;
+    display: flex; flex-direction: column; padding: 22px 32px 22px 25px; border-radius: 22px;
+    background:
+        radial-gradient(260px 160px at 100% 0%, rgba(246, 196, 83, .15), transparent 72%),
+        radial-gradient(240px 170px at 0% 100%, rgba(168, 85, 247, .16), transparent 72%),
+        linear-gradient(160deg, rgba(48, 43, 99, .62), rgba(15, 12, 41, .94));
+    border: 1px solid rgba(246, 196, 83, .44); border-left: 3px solid var(--gold);
+    box-shadow: 0 24px 56px -36px rgba(246, 196, 83, .42), 0 22px 50px -34px rgba(0, 0, 0, .95),
+                inset 0 1px 0 rgba(255, 255, 255, .06);
+    transition: transform .22s ease, border-color .22s ease, box-shadow .22s ease;
+    animation: ny-rise .6s cubic-bezier(.2, .8, .2, 1) backwards;
+}
+.ny-quote-card::after {
+    content: "”"; position: absolute; right: 14px; bottom: -22px; pointer-events: none;
+    font-size: 5.6rem; font-weight: 900; line-height: 1; color: rgba(246, 196, 83, .09);
+}
+.ny-quote-card:hover {
+    transform: translateY(-5px); border-color: rgba(246, 196, 83, .85); border-left-color: var(--gold-2);
+    box-shadow: 0 30px 60px -30px rgba(246, 196, 83, .5), 0 22px 50px -36px rgba(0, 0, 0, .95);
+}
+.ny-quote-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.ny-quote-num { font-size: .66rem; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; color: var(--gold); }
+.ny-quote-symbol { font-size: 1.35rem; line-height: 1; color: rgba(246, 196, 83, .55); }
+.ny-quote-text {
+    position: relative; z-index: 1; margin-top: 13px;
+    font-size: 1.04rem; font-style: italic; font-weight: 600; line-height: 1.6; color: #f3eee3;
+}
+
+/* --- 15. Быт и ремонт --- */
+.ny-home-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.ny-home-card {
+    position: relative; overflow: hidden; box-sizing: border-box; height: 100%;
+    display: flex; flex-direction: column; padding: 18px 18px 17px; border-radius: 20px;
+    background:
+        radial-gradient(200px 130px at 100% 0%, rgba(246, 196, 83, .15), transparent 72%),
+        linear-gradient(160deg, rgba(48, 43, 99, .6), rgba(20, 17, 48, .9));
+    border: 1px solid rgba(246, 196, 83, .4);
+    box-shadow: 0 22px 50px -34px rgba(0, 0, 0, .95), inset 0 1px 0 rgba(255, 255, 255, .06);
+    transition: transform .22s ease, border-color .22s ease, box-shadow .22s ease;
+    animation: ny-rise .6s cubic-bezier(.2, .8, .2, 1) backwards;
+}
+.ny-home-card::before {
+    content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px;
+    background: linear-gradient(90deg, transparent, rgba(246, 196, 83, .8), transparent); opacity: .7;
+}
+.ny-home-card:hover {
+    transform: translateY(-5px); border-color: rgba(246, 196, 83, .85);
+    box-shadow: 0 30px 60px -30px rgba(246, 196, 83, .5), 0 22px 50px -36px rgba(0, 0, 0, .95);
+}
+.ny-home-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.ny-home-ava {
+    flex: none; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center;
+    font-size: 21px; line-height: 1; border-radius: 50%;
+    background: radial-gradient(circle at 32% 26%, rgba(246, 196, 83, .38), rgba(15, 12, 41, .88) 72%);
+    border: 2px solid #f6c453;
+    box-shadow: 0 0 0 3px rgba(246, 196, 83, .14), 0 10px 22px -10px rgba(246, 196, 83, .75);
+    transition: transform .25s ease, box-shadow .25s ease;
+}
+.ny-home-card:hover .ny-home-ava {
+    transform: rotate(-6deg) scale(1.08);
+    box-shadow: 0 0 0 4px rgba(246, 196, 83, .2), 0 12px 26px -10px rgba(246, 196, 83, .9);
+}
+.ny-home-state {
+    display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px;
+    font-size: .68rem; font-weight: 800; letter-spacing: .02em; white-space: nowrap;
+}
+.ny-home-card--done .ny-home-state { color: #ffe08a; background: rgba(246, 196, 83, .12); border: 1px solid rgba(246, 196, 83, .4); }
+.ny-home-card--process .ny-home-state { color: #dcc6ff; background: rgba(168, 85, 247, .16); border: 1px solid rgba(168, 85, 247, .42); }
+.ny-home-state::before { font-weight: 900; }
+.ny-home-card--done .ny-home-state::before { content: "✓"; }
+.ny-home-card--process .ny-home-state::before { content: "…"; letter-spacing: -.05em; }
+.ny-home-name { margin-top: 12px; font-size: 1.08rem; font-weight: 800; line-height: 1.2; color: #fff; }
+.ny-home-bar { height: 5px; margin-top: 12px; border-radius: 999px; background: rgba(255, 255, 255, .07); overflow: hidden; }
+.ny-home-bar span { display: block; height: 100%; border-radius: 999px; }
+.ny-home-card--done .ny-home-bar span { width: 100%; background: linear-gradient(90deg, #f6c453, #ffe08a); box-shadow: 0 0 12px rgba(246, 196, 83, .5); }
+.ny-home-card--process .ny-home-bar span { width: 58%; background: linear-gradient(90deg, #8b5cf6, #c084fc); box-shadow: 0 0 12px rgba(168, 85, 247, .45); }
+
 /* --- Адаптивность --- */
 @media (max-width: 1150px) {
     .ny-people-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .ny-chron-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ny-gifts-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ny-home-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 900px) {
     .ny-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .ny-ach-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .ny-tasks-card { min-height: 0; }
+    .ny-chron-events--row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 640px) {
     .ny-hero { padding: 30px 18px 28px; }
@@ -1130,20 +1387,38 @@ header[data-testid="stHeader"], [data-testid="stToolbar"], [data-testid="stDecor
     .ny-chron-events--row .ny-chron-item::before { display: block; }
     .ny-chron-finish { margin-top: 12px; padding: 21px 16px 19px; border-radius: 20px; }
     .ny-chron-finish-star { padding-left: .38em; letter-spacing: .38em; }
+    .ny-gifts-grid, .ny-status-grid, .ny-quotes-grid, .ny-home-grid { grid-template-columns: 1fr; gap: 11px; }
+    .ny-gift-card, .ny-gift-summary { padding: 16px 15px 15px; border-radius: 18px; }
+    .ny-gift-summary-value { font-size: 2.3rem; }
+    .ny-status-card { padding: 15px 14px 14px; border-radius: 18px; gap: 11px; }
+    .ny-status-icon { width: 40px; height: 40px; font-size: 18px; border-radius: 12px; }
+    .ny-status-title { font-size: .92rem; }
+    .ny-quote-card { padding: 19px 22px 19px 19px; border-radius: 19px; }
+    .ny-quote-text { font-size: .96rem; line-height: 1.58; }
+    .ny-home-card { padding: 16px 15px 15px; border-radius: 18px; }
+    .ny-home-ava { width: 40px; height: 40px; font-size: 19px; }
+    .ny-home-name { font-size: 1.02rem; }
 }
 @media (max-width: 370px) {
     .ny-people-grid { grid-template-columns: 1fr; }
+    .ny-gift-chip { font-size: .72rem; padding: 4px 8px; }
 }
 @media (prefers-reduced-motion: reduce) {
     .ny-snow span, .ny-hero-tree, .ny-ach, .ny-moment, .ny-word, .ny-person,
-    .ny-chron-card, .ny-chron-finish { animation: none; }
+    .ny-chron-card, .ny-chron-finish,
+    .ny-gift-card, .ny-gift-summary, .ny-status-card, .ny-quote-card, .ny-home-card { animation: none; }
     .ny-card, .ny-goal, .ny-stat, .ny-tile, .ny-top-item, .ny-chip,
     .ny-ach, .ny-ach-medal, .ny-moment, .ny-word, .ny-person, .ny-person-ava,
-    .ny-chron-card, .ny-chron-emoji { transition: none; }
+    .ny-chron-card, .ny-chron-emoji,
+    .ny-gift-card, .ny-gift-summary, .ny-gift-ava, .ny-status-card, .ny-status-icon,
+    .ny-quote-card, .ny-home-card, .ny-home-ava { transition: none; }
     .ny-card:hover, .ny-goal:hover, .ny-stat:hover, .ny-tile:hover, .ny-top-item:hover, .ny-chip:hover,
     .ny-ach:hover, .ny-ach:hover .ny-ach-medal, .ny-moment:hover, .ny-words .ny-word:hover,
     .ny-person:hover, .ny-person:hover .ny-person-ava,
-    .ny-chron-card:hover, .ny-chron-card:hover .ny-chron-emoji { transform: none; }
+    .ny-chron-card:hover, .ny-chron-card:hover .ny-chron-emoji,
+    .ny-gift-card:hover, .ny-gift-card:hover .ny-gift-ava, .ny-gift-summary:hover,
+    .ny-status-card:hover, .ny-status-card:hover .ny-status-icon,
+    .ny-quote-card:hover, .ny-home-card:hover, .ny-home-card:hover .ny-home-ava { transform: none; }
 }
 </style>
 """
@@ -1430,6 +1705,96 @@ def chronicle_finish_html() -> str:
         '<div class="ny-chron-finish-sub">🎄 2026 · впереди ещё столько всего</div>'
         "</div>"
     )
+
+
+def gift_card_html(pos: int, gift: dict) -> str:
+    chips = []
+    for icon, label in gift["items"]:
+        chip_cls = "ny-gift-chip ny-gift-chip--card" if label == "открытка" else "ny-gift-chip"
+        chips.append(
+            f'<span class="{chip_cls}"><span aria-hidden="true">{icon}</span>{esc(label)}</span>'
+        )
+    count = len(gift["items"])
+    return (
+        f'<div class="ny-gift-card" data-gift="{esc(gift["name"])}" style="animation-delay:{pos * 0.05:.2f}s">'
+        '<div class="ny-gift-head">'
+        f'<div class="ny-gift-ava">{gift["emoji"]}</div>'
+        "<div>"
+        f'<div class="ny-gift-name">{esc(gift["name"])}</div>'
+        f'<div class="ny-gift-count">{count} {plural(count, "подарок", "подарка", "подарков")}</div>'
+        "</div></div>"
+        f'<div class="ny-gift-chips">{"".join(chips)}</div>'
+        "</div>"
+    )
+
+
+def gift_summary_html() -> str:
+    people = len(GIFTS)
+    presents = sum(len(gift["items"]) for gift in GIFTS)
+    recipients = plural(people, "близкого человека", "близких людей", "близких людей")
+    return (
+        '<div class="ny-gift-summary" data-gift-summary="1">'
+        '<div class="ny-gift-summary-kicker">🎁 Итого</div>'
+        f'<div class="ny-gift-summary-value">{presents}</div>'
+        f'<div class="ny-gift-summary-label">подарка для {people} {recipients}</div>'
+        '<div class="ny-gift-summary-text">Каждому — внимание, упаковка и частичка Нового года. Открытка досталась всем 💌</div>'
+        "</div>"
+    )
+
+
+def gifts_html() -> str:
+    cards = "".join(gift_card_html(pos, gift) for pos, gift in enumerate(GIFTS))
+    return f'<div class="ny-gifts-grid">{cards}{gift_summary_html()}</div>'
+
+
+def status_card_html(pos: int, item: dict) -> str:
+    return (
+        f'<div class="ny-status-card" data-status="{pos}" style="animation-delay:{pos * 0.05:.2f}s">'
+        f'<div class="ny-status-icon">{item["icon"]}</div>'
+        '<div class="ny-status-body">'
+        f'<div class="ny-status-title">{esc(item["title"])} '
+        f'<span class="ny-status-badge ny-status-badge--{item["tone"]}">{esc(item["status"])}</span></div>'
+        f'<div class="ny-status-text">{esc(item["text"])}</div>'
+        "</div></div>"
+    )
+
+
+def study_work_html() -> str:
+    cards = "".join(status_card_html(pos, item) for pos, item in enumerate(STUDY_WORK))
+    return f'<div class="ny-status-grid">{cards}</div>'
+
+
+def quotes_html() -> str:
+    cards = []
+    for pos, quote in enumerate(QUOTES):
+        cards.append(
+            f'<div class="ny-quote-card" data-quote="{pos}" style="animation-delay:{pos * 0.06:.2f}s">'
+            '<div class="ny-quote-head">'
+            f'<span class="ny-quote-num">Инсайт {pos + 1:02d}</span>'
+            '<span class="ny-quote-symbol" aria-hidden="true">❝</span>'
+            "</div>"
+            f'<div class="ny-quote-text">«{esc(quote)}»</div>'
+            "</div>"
+        )
+    return '<div class="ny-quotes-grid">' + "".join(cards) + "</div>"
+
+
+def home_card_html(pos: int, item: dict) -> str:
+    return (
+        f'<div class="ny-home-card ny-home-card--{item["tone"]}" data-home="{esc(item["name"])}" style="animation-delay:{pos * 0.05:.2f}s">'
+        '<div class="ny-home-head">'
+        f'<div class="ny-home-ava">{item["emoji"]}</div>'
+        f'<span class="ny-home-state">{esc(item["status"])}</span>'
+        "</div>"
+        f'<div class="ny-home-name">{esc(item["name"])}</div>'
+        '<div class="ny-home-bar" aria-hidden="true"><span></span></div>'
+        "</div>"
+    )
+
+
+def home_html() -> str:
+    cards = "".join(home_card_html(pos, item) for pos, item in enumerate(HOME_ITEMS))
+    return f'<div class="ny-home-grid">{cards}</div>'
 
 
 def footer_html() -> str:
@@ -1816,6 +2181,46 @@ def main() -> None:
     )
     st.markdown(chronicle_html(), unsafe_allow_html=True)
     st.markdown(chronicle_finish_html(), unsafe_allow_html=True)
+
+    # 12. Подарки и люди
+    st.markdown(
+        section_head(
+            "12", "🎁 Подарки и люди",
+            "Люди, которым хотелось сделать приятно, и подарки, которые для них выбирались.",
+        ),
+        unsafe_allow_html=True,
+    )
+    st.markdown(gifts_html(), unsafe_allow_html=True)
+
+    # 13. Учёба и работа
+    st.markdown(
+        section_head(
+            "13", "📚 Учёба и работа",
+            "Наука, конференции, аудиокнига и быт — всё, что было в работе в 2026-м.",
+        ),
+        unsafe_allow_html=True,
+    )
+    st.markdown(study_work_html(), unsafe_allow_html=True)
+
+    # 14. Инсайты и цитаты
+    st.markdown(
+        section_head(
+            "14", "🧠 Инсайты и цитаты",
+            "Мысли года, которые хочется сохранить.",
+        ),
+        unsafe_allow_html=True,
+    )
+    st.markdown(quotes_html(), unsafe_allow_html=True)
+
+    # 15. Быт и ремонт
+    st.markdown(
+        section_head(
+            "15", "🏠 Быт и ремонт",
+            "Что уже готово, а что ещё в процессе — маленькие победы большого ремонта.",
+        ),
+        unsafe_allow_html=True,
+    )
+    st.markdown(home_html(), unsafe_allow_html=True)
 
     # Финал
     st.markdown(footer_html(), unsafe_allow_html=True)
