@@ -4,3 +4,7 @@ __pycache__/
 venv/
 .streamlit/secrets.toml
 .DS_Store
+
+# Пользовательские правки из редактора: создаются прямо на сайте
+data/user_edits.json
+data/user_edits.json.tmp

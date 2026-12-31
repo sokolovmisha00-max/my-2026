@@ -2090,6 +2090,20 @@ header[data-testid="stHeader"], [data-testid="stToolbar"], [data-testid="stDecor
 .ny-gym-grid--two .ny-gym-grid-cell { white-space: normal; word-break: break-word; }
 .ny-gym-grid { overflow-x: auto; }
 .ny-gym-grid-row { grid-template-columns: 140px repeat(6, minmax(95px, 1fr)); min-width: 740px; }
+
+div[data-testid="stButton"] button {
+    background: rgba(255, 200, 80, 0.12) !important;
+    color: #ffd166 !important;
+    border: 1px solid rgba(255, 200, 80, 0.35) !important;
+    border-radius: 10px !important;
+    font-size: 0.78rem !important;
+    padding: 4px 8px !important;
+    white-space: nowrap !important;
+}
+div[data-testid="stButton"] button:hover {
+    background: rgba(255, 200, 80, 0.22) !important;
+    border-color: rgba(255, 200, 80, 0.6) !important;
+}
 </style>
 """
 
@@ -2934,11 +2948,14 @@ def build_tasks_chart() -> go.Figure:
     return fig
 
 
-def show_chart(fig: go.Figure) -> None:
+def show_chart(fig: go.Figure, key: str | None = None) -> None:
+    kwargs = {"config": PLOTLY_CONFIG}
+    if key:
+        kwargs["key"] = key
     try:
-        st.plotly_chart(fig, width="stretch", config=PLOTLY_CONFIG)
+        st.plotly_chart(fig, width="stretch", **kwargs)
     except TypeError:
-        st.plotly_chart(fig, use_container_width=True, config=PLOTLY_CONFIG)
+        st.plotly_chart(fig, use_container_width=True, **kwargs)
 
 
 
@@ -3123,6 +3140,18 @@ def render_editor() -> None:
 # ---------------------------------------------------------------------------
 
 def main() -> None:
+    if "collapsed" not in st.session_state:
+        st.session_state.collapsed = set()
+
+    def is_collapsed(key: str) -> bool:
+        return key in st.session_state.collapsed
+
+    def toggle_section(key: str) -> None:
+        if key in st.session_state.collapsed:
+            st.session_state.collapsed.remove(key)
+        else:
+            st.session_state.collapsed.add(key)
+        st.rerun()
     # Сначала подхватываем data/user_edits.json (если файла нет — значения по умолчанию),
     # чтобы заголовок вкладки браузера тоже был актуальным.
     edits = load_edits()
@@ -3139,280 +3168,414 @@ def main() -> None:
     st.markdown(hero_html(), unsafe_allow_html=True)
 
     # 01. Вождение
-    st.markdown(
-        section_head(
-            "01", "🚗 Вождение",
-            "Пятнадцать занятий, экзамен 29 декабря — и пересдача в новом году. Главное — не останавливаться.",
-        ),
-        unsafe_allow_html=True,
-    )
-    col1, col2, col3 = st.columns(3, gap="medium")
-    with col1:
-        st.markdown(
-            stat_card("🏁", "Пройдено занятий", str(DRIVING["total"]), "с июля по декабрь · приблизительно"),
-            unsafe_allow_html=True,
-        )
-    with col2:
-        st.markdown(
-            stat_card(
-                "📝", f"Экзамен ГАИ · {DRIVING['exam_date']}", "не сдан",
-                f"пересдача в {DRIVING['retake']} году — всё получится", tone="red", name_value=True,
-            ),
-            unsafe_allow_html=True,
-        )
-    with col3:
-        st.markdown(
-            stat_card("🔁", "Пересдача", DRIVING["retake"], "цель — сдать и уверенно ездить", tone="gold"),
-            unsafe_allow_html=True,
-        )
-    show_chart(build_lessons_chart())
-    st.markdown(
-        '<div class="ny-note">'
-        '<span><span class="ny-dot ny-dot--gold"></span>Занятия по месяцам</span>'
-        f'<span><span class="ny-dot ny-dot--red"></span>Декабрь: <b>{DRIVING["exam_date"]}</b> — '
-        f'экзамен в ГАИ не сдан, пересдача в {DRIVING["retake"]}</span>'
-        "</div>",
-        unsafe_allow_html=True,
-    )
+    _key01 = "sec01"
+    _c01 = is_collapsed(_key01)
+    _col1, _col2 = st.columns([8, 2])
+    with _col1:
+            st.markdown(
+                section_head(
+                    "01", "🚗 Вождение",
+                    "Пятнадцать занятий, экзамен 29 декабря — и пересдача в новом году. Главное — не останавливаться.",
+                ),
+                unsafe_allow_html=True,
+            )
+    with _col2:
+        if st.button("Свернуть ▲" if not _c01 else "Развернуть ▼", key="tog01", use_container_width=True):
+            toggle_section(_key01)
+    if not _c01:
+            col1, col2, col3 = st.columns(3, gap="medium")
+            with col1:
+                st.markdown(
+                    stat_card("🏁", "Пройдено занятий", str(DRIVING["total"]), "с июля по декабрь · приблизительно"),
+                    unsafe_allow_html=True,
+                )
+            with col2:
+                st.markdown(
+                    stat_card(
+                        "📝", f"Экзамен ГАИ · {DRIVING['exam_date']}", "не сдан",
+                        f"пересдача в {DRIVING['retake']} году — всё получится", tone="red", name_value=True,
+                    ),
+                    unsafe_allow_html=True,
+                )
+            with col3:
+                st.markdown(
+                    stat_card("🔁", "Пересдача", DRIVING["retake"], "цель — сдать и уверенно ездить", tone="gold"),
+                    unsafe_allow_html=True,
+                )
+            show_chart(build_lessons_chart())
+            st.markdown(
+                '<div class="ny-note">'
+                '<span><span class="ny-dot ny-dot--gold"></span>Занятия по месяцам</span>'
+                f'<span><span class="ny-dot ny-dot--red"></span>Декабрь: <b>{DRIVING["exam_date"]}</b> — '
+                f'экзамен в ГАИ не сдан, пересдача в {DRIVING["retake"]}</span>'
+                "</div>",
+                unsafe_allow_html=True,
+            )
 
     # 02. Учёба / аспирантура
-    st.markdown(
-        section_head(
-            "02", "🎓 Учёба / аспирантура",
-            "Статья ВАК сдана, конференции позади, встреча с научным — в сентябре. А аудиокнига ждёт праздников.",
-        ),
-        unsafe_allow_html=True,
-    )
-    st.markdown(study_card_html(), unsafe_allow_html=True)
+    _key02 = "sec02"
+    _c02 = is_collapsed(_key02)
+    _col1, _col2 = st.columns([8, 2])
+    with _col1:
+            st.markdown(
+                section_head(
+                    "02", "🎓 Учёба / аспирантура",
+                    "Статья ВАК сдана, конференции позади, встреча с научным — в сентябре. А аудиокнига ждёт праздников.",
+                ),
+                unsafe_allow_html=True,
+            )
+    with _col2:
+        if st.button("Свернуть ▲" if not _c02 else "Развернуть ▼", key="tog02", use_container_width=True):
+            toggle_section(_key02)
+    if not _c02:
+            st.markdown(study_card_html(), unsafe_allow_html=True)
 
     # 03. Настолки
-    st.markdown(
-        section_head(
-            "03", "🎲 Настолки",
-            "Коллекция растёт и радует: посчитали, сколько вложено, сколько она стоит сейчас и что нового появилось на полке.",
-        ),
-        unsafe_allow_html=True,
-    )
-    col1, col2, col3 = st.columns(3, gap="medium")
-    with col1:
-        st.markdown(
-            stat_card("💸", "Потрачено", money(BOARDGAMES["spent"]), "на настолки за год"),
-            unsafe_allow_html=True,
-        )
-    with col2:
-        st.markdown(
-            stat_card("💎", "Текущая стоимость", money(BOARDGAMES["value"]), "столько коллекция стоит сейчас"),
-            unsafe_allow_html=True,
-        )
-    with col3:
-        st.markdown(
-            stat_card("📈", "Экономия", money(BOARDGAMES["saved"]), "текущая стоимость минус потраченное", tone="gold"),
-            unsafe_allow_html=True,
-        )
-    st.markdown(top3_card_html(), unsafe_allow_html=True)
-    show_chart(build_categories_chart())
+    _key03 = "sec03"
+    _c03 = is_collapsed(_key03)
+    _col1, _col2 = st.columns([8, 2])
+    with _col1:
+            st.markdown(
+                section_head(
+                    "03", "🎲 Настолки",
+                    "Коллекция растёт и радует: посчитали, сколько вложено, сколько она стоит сейчас и что нового появилось на полке.",
+                ),
+                unsafe_allow_html=True,
+            )
+    with _col2:
+        if st.button("Свернуть ▲" if not _c03 else "Развернуть ▼", key="tog03", use_container_width=True):
+            toggle_section(_key03)
+    if not _c03:
+            col1, col2, col3 = st.columns(3, gap="medium")
+            with col1:
+                st.markdown(
+                    stat_card("💸", "Потрачено", money(BOARDGAMES["spent"]), "на настолки за год"),
+                    unsafe_allow_html=True,
+                )
+            with col2:
+                st.markdown(
+                    stat_card("💎", "Текущая стоимость", money(BOARDGAMES["value"]), "столько коллекция стоит сейчас"),
+                    unsafe_allow_html=True,
+                )
+            with col3:
+                st.markdown(
+                    stat_card("📈", "Экономия", money(BOARDGAMES["saved"]), "текущая стоимость минус потраченное", tone="gold"),
+                    unsafe_allow_html=True,
+                )
+            st.markdown(top3_card_html(), unsafe_allow_html=True)
+            show_chart(build_categories_chart())
 
     # 04. Личное
-    st.markdown(
-        section_head(
-            "04", "❤️ Личное",
-            "Дни рождения, подарки близким, ремонт и забота о себе — всё, что делает год тёплым.",
-        ),
-        unsafe_allow_html=True,
-    )
-    st.markdown(personal_card_html(), unsafe_allow_html=True)
+    _key04 = "sec04"
+    _c04 = is_collapsed(_key04)
+    _col1, _col2 = st.columns([8, 2])
+    with _col1:
+            st.markdown(
+                section_head(
+                    "04", "❤️ Личное",
+                    "Дни рождения, подарки близким, ремонт и забота о себе — всё, что делает год тёплым.",
+                ),
+                unsafe_allow_html=True,
+            )
+    with _col2:
+        if st.button("Свернуть ▲" if not _c04 else "Развернуть ▼", key="tog04", use_container_width=True):
+            toggle_section(_key04)
+    if not _c04:
+            st.markdown(personal_card_html(), unsafe_allow_html=True)
 
     # 05. Цели на 2027
-    st.markdown(
-        section_head(
-            "05", "🚀 Цели на 2027",
-            "Три направления, с которых хочется начать новый год.",
-        ),
-        unsafe_allow_html=True,
-    )
-    for col, (pos, goal) in zip(st.columns(3, gap="medium"), enumerate(GOALS, start=1)):
-        with col:
-            st.markdown(goal_card_html(pos, goal), unsafe_allow_html=True)
+    _key05 = "sec05"
+    _c05 = is_collapsed(_key05)
+    _col1, _col2 = st.columns([8, 2])
+    with _col1:
+            st.markdown(
+                section_head(
+                    "05", "🚀 Цели на 2027",
+                    "Три направления, с которых хочется начать новый год.",
+                ),
+                unsafe_allow_html=True,
+            )
+    with _col2:
+        if st.button("Свернуть ▲" if not _c05 else "Развернуть ▼", key="tog05", use_container_width=True):
+            toggle_section(_key05)
+    if not _c05:
+            for col, (pos, goal) in zip(st.columns(3, gap="medium"), enumerate(GOALS, start=1)):
+                with col:
+                    st.markdown(goal_card_html(pos, goal), unsafe_allow_html=True)
 
     # 06. Достижения года
-    st.markdown(
-        section_head(
-            "06", "🏆 Достижения года",
-            "Восемь медалей, которые хочется сохранить: учёба, настолки, встречи, праздники и подарки.",
-        ),
-        unsafe_allow_html=True,
-    )
-    st.markdown(achievements_html(), unsafe_allow_html=True)
+    _key06 = "sec06"
+    _c06 = is_collapsed(_key06)
+    _col1, _col2 = st.columns([8, 2])
+    with _col1:
+            st.markdown(
+                section_head(
+                    "06", "🏆 Достижения года",
+                    "Восемь медалей, которые хочется сохранить: учёба, настолки, встречи, праздники и подарки.",
+                ),
+                unsafe_allow_html=True,
+            )
+    with _col2:
+        if st.button("Свернуть ▲" if not _c06 else "Развернуть ▼", key="tog06", use_container_width=True):
+            toggle_section(_key06)
+    if not _c06:
+            st.markdown(achievements_html(), unsafe_allow_html=True)
 
     # 07. Случайные моменты года
-    st.markdown(
-        section_head(
-            "07", "💡 Случайные моменты года",
-            "Маленькие истории, из которых и складывается год. Нажми на кнопку — покажем ещё один момент.",
-        ),
-        unsafe_allow_html=True,
-    )
-    if "moment_idx" not in st.session_state:
-        st.session_state.moment_idx = random.randrange(len(RANDOM_MOMENTS))
-    st.markdown(moment_card_html(st.session_state.moment_idx), unsafe_allow_html=True)
-    if st.button("🎲 Другой момент", key="next_moment"):
-        current = st.session_state.moment_idx
-        choices = [i for i in range(len(RANDOM_MOMENTS)) if i != current]
-        st.session_state.moment_idx = random.choice(choices)
-        st.rerun()
+    _key07 = "sec07"
+    _c07 = is_collapsed(_key07)
+    _col1, _col2 = st.columns([8, 2])
+    with _col1:
+            st.markdown(
+                section_head(
+                    "07", "💡 Случайные моменты года",
+                    "Маленькие истории, из которых и складывается год. Нажми на кнопку — покажем ещё один момент.",
+                ),
+                unsafe_allow_html=True,
+            )
+    with _col2:
+        if st.button("Свернуть ▲" if not _c07 else "Развернуть ▼", key="tog07", use_container_width=True):
+            toggle_section(_key07)
+    if not _c07:
+            if "moment_idx" not in st.session_state:
+                st.session_state.moment_idx = random.randrange(len(RANDOM_MOMENTS))
+            st.markdown(moment_card_html(st.session_state.moment_idx), unsafe_allow_html=True)
+            if st.button("🎲 Другой момент", key="next_moment"):
+                current = st.session_state.moment_idx
+                choices = [i for i in range(len(RANDOM_MOMENTS)) if i != current]
+                st.session_state.moment_idx = random.choice(choices)
+                st.rerun()
 
     # 08. Статистика по дням
-    st.markdown(
-        section_head(
-            "08", "📊 Статистика по дням",
-            "Сколько задач и крупных дел накопилось за год — по ощущениям и по месяцам.",
-        ),
-        unsafe_allow_html=True,
-    )
-    col_tasks, col_chart = st.columns([1, 2.15], gap="medium")
-    with col_tasks:
-        st.markdown(tasks_card_html(), unsafe_allow_html=True)
-    with col_chart:
-        show_chart(build_tasks_chart())
+    _key08 = "sec08"
+    _c08 = is_collapsed(_key08)
+    _col1, _col2 = st.columns([8, 2])
+    with _col1:
+            st.markdown(
+                section_head(
+                    "08", "📊 Статистика по дням",
+                    "Сколько задач и крупных дел накопилось за год — по ощущениям и по месяцам.",
+                ),
+                unsafe_allow_html=True,
+            )
+    with _col2:
+        if st.button("Свернуть ▲" if not _c08 else "Развернуть ▼", key="tog08", use_container_width=True):
+            toggle_section(_key08)
+    if not _c08:
+            col_tasks, col_chart = st.columns([1, 2.15], gap="medium")
+            with col_tasks:
+                st.markdown(tasks_card_html(), unsafe_allow_html=True)
+            with col_chart:
+                show_chart(build_tasks_chart())
 
     # 09. Самые частые слова года
-    st.markdown(
-        section_head(
-            "09", "🔥 Самые частые слова года",
-            "Слова, которые чаще всего звучали в 2026-м.",
-        ),
-        unsafe_allow_html=True,
-    )
-    st.markdown(words_html(), unsafe_allow_html=True)
+    _key09 = "sec09"
+    _c09 = is_collapsed(_key09)
+    _col1, _col2 = st.columns([8, 2])
+    with _col1:
+            st.markdown(
+                section_head(
+                    "09", "🔥 Самые частые слова года",
+                    "Слова, которые чаще всего звучали в 2026-м.",
+                ),
+                unsafe_allow_html=True,
+            )
+    with _col2:
+        if st.button("Свернуть ▲" if not _c09 else "Развернуть ▼", key="tog09", use_container_width=True):
+            toggle_section(_key09)
+    if not _c09:
+            st.markdown(words_html(), unsafe_allow_html=True)
 
     # 10. Люди, которые были рядом
-    st.markdown(
-        section_head(
-            "10", "❤️ Люди, которые были рядом",
-            "Год — это не только цифры, а люди, которые прошли его рядом. Вот что они, скорее всего, сказали бы о тебе.",
-        ),
-        unsafe_allow_html=True,
-    )
-    if "person_idx" not in st.session_state:
-        st.session_state.person_idx = random.randrange(len(PEOPLE))
-    st.markdown(person_spot_html(st.session_state.person_idx), unsafe_allow_html=True)
-    if st.button("🎲 Случайная фраза", key="next_person_quote"):
-        current = st.session_state.person_idx
-        choices = [i for i in range(len(PEOPLE)) if i != current]
-        st.session_state.person_idx = random.choice(choices)
-        st.rerun()
-    st.markdown(people_grid_html(), unsafe_allow_html=True)
+    _key10 = "sec10"
+    _c10 = is_collapsed(_key10)
+    _col1, _col2 = st.columns([8, 2])
+    with _col1:
+            st.markdown(
+                section_head(
+                    "10", "❤️ Люди, которые были рядом",
+                    "Год — это не только цифры, а люди, которые прошли его рядом. Вот что они, скорее всего, сказали бы о тебе.",
+                ),
+                unsafe_allow_html=True,
+            )
+    with _col2:
+        if st.button("Свернуть ▲" if not _c10 else "Развернуть ▼", key="tog10", use_container_width=True):
+            toggle_section(_key10)
+    if not _c10:
+            if "person_idx" not in st.session_state:
+                st.session_state.person_idx = random.randrange(len(PEOPLE))
+            st.markdown(person_spot_html(st.session_state.person_idx), unsafe_allow_html=True)
+            if st.button("🎲 Случайная фраза", key="next_person_quote"):
+                current = st.session_state.person_idx
+                choices = [i for i in range(len(PEOPLE)) if i != current]
+                st.session_state.person_idx = random.choice(choices)
+                st.rerun()
+            st.markdown(people_grid_html(), unsafe_allow_html=True)
 
     # 11. Хроника года
-    st.markdown(
-        section_head(
-            "11", "📅 Хроника года",
-            "От первых идей в июне до праздничного декабря — месяц за месяцем, событие за событием.",
-        ),
-        unsafe_allow_html=True,
-    )
-    st.markdown(chronicle_html(), unsafe_allow_html=True)
-    st.markdown(chronicle_finish_html(), unsafe_allow_html=True)
+    _key11 = "sec11"
+    _c11 = is_collapsed(_key11)
+    _col1, _col2 = st.columns([8, 2])
+    with _col1:
+            st.markdown(
+                section_head(
+                    "11", "📅 Хроника года",
+                    "От первых идей в июне до праздничного декабря — месяц за месяцем, событие за событием.",
+                ),
+                unsafe_allow_html=True,
+            )
+    with _col2:
+        if st.button("Свернуть ▲" if not _c11 else "Развернуть ▼", key="tog11", use_container_width=True):
+            toggle_section(_key11)
+    if not _c11:
+            st.markdown(chronicle_html(), unsafe_allow_html=True)
+            st.markdown(chronicle_finish_html(), unsafe_allow_html=True)
 
     # 12. Подарки и люди
-    st.markdown(
-        section_head(
-            "12", "🎁 Подарки и люди",
-            "Люди, которым хотелось сделать приятно, и подарки, которые для них выбирались.",
-        ),
-        unsafe_allow_html=True,
-    )
-    st.markdown(gifts_html(), unsafe_allow_html=True)
+    _key12 = "sec12"
+    _c12 = is_collapsed(_key12)
+    _col1, _col2 = st.columns([8, 2])
+    with _col1:
+            st.markdown(
+                section_head(
+                    "12", "🎁 Подарки и люди",
+                    "Люди, которым хотелось сделать приятно, и подарки, которые для них выбирались.",
+                ),
+                unsafe_allow_html=True,
+            )
+    with _col2:
+        if st.button("Свернуть ▲" if not _c12 else "Развернуть ▼", key="tog12", use_container_width=True):
+            toggle_section(_key12)
+    if not _c12:
+            st.markdown(gifts_html(), unsafe_allow_html=True)
 
     # 13. Учёба и работа
-    st.markdown(
-        section_head(
-            "13", "📚 Учёба и работа",
-            "Наука, конференции, аудиокнига и быт — всё, что было в работе в 2026-м.",
-        ),
-        unsafe_allow_html=True,
-    )
-    st.markdown(study_work_html(), unsafe_allow_html=True)
+    _key13 = "sec13"
+    _c13 = is_collapsed(_key13)
+    _col1, _col2 = st.columns([8, 2])
+    with _col1:
+            st.markdown(
+                section_head(
+                    "13", "📚 Учёба и работа",
+                    "Наука, конференции, аудиокнига и быт — всё, что было в работе в 2026-м.",
+                ),
+                unsafe_allow_html=True,
+            )
+    with _col2:
+        if st.button("Свернуть ▲" if not _c13 else "Развернуть ▼", key="tog13", use_container_width=True):
+            toggle_section(_key13)
+    if not _c13:
+            st.markdown(study_work_html(), unsafe_allow_html=True)
 
     # 14. Инсайты и цитаты
-    st.markdown(
-        section_head(
-            "14", "🧠 Инсайты и цитаты",
-            "Мысли года, которые хочется сохранить.",
-        ),
-        unsafe_allow_html=True,
-    )
-    st.markdown(quotes_html(), unsafe_allow_html=True)
+    _key14 = "sec14"
+    _c14 = is_collapsed(_key14)
+    _col1, _col2 = st.columns([8, 2])
+    with _col1:
+            st.markdown(
+                section_head(
+                    "14", "🧠 Инсайты и цитаты",
+                    "Мысли года, которые хочется сохранить.",
+                ),
+                unsafe_allow_html=True,
+            )
+    with _col2:
+        if st.button("Свернуть ▲" if not _c14 else "Развернуть ▼", key="tog14", use_container_width=True):
+            toggle_section(_key14)
+    if not _c14:
+            st.markdown(quotes_html(), unsafe_allow_html=True)
 
     # 15. Быт и ремонт
-    st.markdown(
-        section_head(
-            "15", "🏠 Быт и ремонт",
-            "Что уже готово, а что ещё в процессе — маленькие победы большого ремонта.",
-        ),
-        unsafe_allow_html=True,
-    )
-    st.markdown(home_html(), unsafe_allow_html=True)
+    _key15 = "sec15"
+    _c15 = is_collapsed(_key15)
+    _col1, _col2 = st.columns([8, 2])
+    with _col1:
+            st.markdown(
+                section_head(
+                    "15", "🏠 Быт и ремонт",
+                    "Что уже готово, а что ещё в процессе — маленькие победы большого ремонта.",
+                ),
+                unsafe_allow_html=True,
+            )
+    with _col2:
+        if st.button("Свернуть ▲" if not _c15 else "Развернуть ▼", key="tog15", use_container_width=True):
+            toggle_section(_key15)
+    if not _c15:
+            st.markdown(home_html(), unsafe_allow_html=True)
 
     # 16. Топ-5 побед года
-    st.markdown(
-        section_head(
-            "16", "🏆 Топ-5 побед года",
-            "Пять достижений, которыми хочется гордиться: от статьи ВАК до приложения за один вечер.",
-        ),
-        unsafe_allow_html=True,
-    )
-    st.markdown(wins_html(), unsafe_allow_html=True)
+    _key16 = "sec16"
+    _c16 = is_collapsed(_key16)
+    _col1, _col2 = st.columns([8, 2])
+    with _col1:
+        st.markdown(section_head("16", "🏆 Топ-5 побед года", "Пять достижений, которыми хочется гордиться: от статьи ВАК до приложения за один вечер."), unsafe_allow_html=True)
+    with _col2:
+        if st.button("Свернуть ▲" if not _c16 else "Развернуть ▼", key="tog16", use_container_width=True):
+            toggle_section(_key16)
+    if not _c16:
+        st.markdown(wins_html(), unsafe_allow_html=True)
 
     # 17. Случайный факт обо мне
-    st.markdown(
-        section_head(
-            "17", "🎲 Случайный факт обо мне",
-            "Иногда полезно напомнить себе, какой ты человек. Нажми — и узнаешь случайный факт.",
-        ),
-        unsafe_allow_html=True,
-    )
-    if "fact_idx" not in st.session_state:
-        st.session_state.fact_idx = random.randrange(len(RANDOM_FACTS))
-    st.markdown(fact_card_html(st.session_state.fact_idx), unsafe_allow_html=True)
-    if st.button("🎲 Другой факт", key="next_fact"):
-        current = st.session_state.fact_idx
-        choices = [i for i in range(len(RANDOM_FACTS)) if i != current]
-        st.session_state.fact_idx = random.choice(choices)
-        st.rerun()
+    _key17 = "sec17"
+    _c17 = is_collapsed(_key17)
+    _col1, _col2 = st.columns([8, 2])
+    with _col1:
+        st.markdown(section_head("17", "🎲 Случайный факт обо мне", "Иногда полезно напомнить себе, какой ты человек. Нажми — и узнаешь случайный факт."), unsafe_allow_html=True)
+    with _col2:
+        if st.button("Свернуть ▲" if not _c17 else "Развернуть ▼", key="tog17", use_container_width=True):
+            toggle_section(_key17)
+    if not _c17:
+        if "fact_idx" not in st.session_state:
+            st.session_state.fact_idx = random.randrange(len(RANDOM_FACTS))
+        st.markdown(fact_card_html(st.session_state.fact_idx), unsafe_allow_html=True)
+        if st.button("🎲 Другой факт", key="next_fact"):
+            current = st.session_state.fact_idx
+            choices = [i for i in range(len(RANDOM_FACTS)) if i != current]
+            st.session_state.fact_idx = random.choice(choices)
+            st.rerun()
 
     # 18. Книги и фильмы года
-    st.markdown(
-        section_head(
-            "18", "📚 Книги и фильмы года",
-            "Пять историй, которые запомнились в 2026-м: книги, кино и одна особенная настолка.",
-        ),
-        unsafe_allow_html=True,
-    )
-    st.markdown(media_html(), unsafe_allow_html=True)
+    _key18 = "sec18"
+    _c18 = is_collapsed(_key18)
+    _col1, _col2 = st.columns([8, 2])
+    with _col1:
+        st.markdown(section_head("18", "📚 Книги и фильмы года", "Пять историй, которые запомнились в 2026-м: книги, кино и одна особенная настолка."), unsafe_allow_html=True)
+    with _col2:
+        if st.button("Свернуть ▲" if not _c18 else "Развернуть ▼", key="tog18", use_container_width=True):
+            toggle_section(_key18)
+    if not _c18:
+        st.markdown(media_html(), unsafe_allow_html=True)
 
     # 19. Спасибо тем, кто был рядом
-    st.markdown(
-        section_head(
-            "19", "🎁 Спасибо тем, кто был рядом",
-            "Люди, которые делали этот год теплее. Спасибо, что были рядом!",
-        ),
-        unsafe_allow_html=True,
-    )
-    st.markdown(thanks_html(), unsafe_allow_html=True)
+    _key19 = "sec19"
+    _c19 = is_collapsed(_key19)
+    _col1, _col2 = st.columns([8, 2])
+    with _col1:
+        st.markdown(section_head("19", "🎁 Спасибо тем, кто был рядом", "Люди, которые делали этот год теплее. Спасибо, что были рядом!"), unsafe_allow_html=True)
+    with _col2:
+        if st.button("Свернуть ▲" if not _c19 else "Развернуть ▼", key="tog19", use_container_width=True):
+            toggle_section(_key19)
+    if not _c19:
+        st.markdown(thanks_html(), unsafe_allow_html=True)
 
     # ⚙️ Редактировать данные (data/user_edits.json)
     # 20. 🏋️ Зал и тренировки
-    st.markdown(
-        section_head(
-            "20", "🏋️ Зал и тренировки",
-            "Твои результаты за год (июль–декабрь 2026): жим, подтягивания, присед, бицепс, плечи, спина, трицепс, ноги.",
-        ),
-        unsafe_allow_html=True,
-    )
-    st.markdown(gym_html(), unsafe_allow_html=True)
+    _key20 = "sec20"
+    _c20 = is_collapsed(_key20)
+    _col1, _col2 = st.columns([8, 2])
+    with _col1:
+        st.markdown(section_head("20", "🏋️ Зал и тренировки", "Твои результаты за год (июль–декабрь 2026): жим, подтягивания, присед, бицепс, плечи, спина, трицепс, ноги."), unsafe_allow_html=True)
+    with _col2:
+        if st.button("Свернуть ▲" if not _c20 else "Развернуть ▼", key="tog20", use_container_width=True):
+            toggle_section(_key20)
+    if not _c20:
+        st.markdown(gym_html(), unsafe_allow_html=True)
+        st.markdown("### 📈 Динамика года")
+        show_chart(build_gym_chart(), key="gym_chart")
+        st.markdown("### 🎯 Цели 2027 — прогресс")
+        st.markdown(gym_goals_html(), unsafe_allow_html=True)
     st.markdown("### 📈 Динамика года")
-    show_chart(build_gym_chart())
+    
     st.markdown("### 🎯 Цели 2027 — прогресс")
     st.markdown(gym_goals_html(), unsafe_allow_html=True)
 
