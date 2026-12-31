@@ -398,6 +398,54 @@ HOME_ITEMS = [
     {"name": "Холодильник", "emoji": "🧊", "status": "забран", "tone": "done"},
 ]
 
+# 16. Топ-5 побед года: медаль, тон, место, бейдж, заголовок, описание
+TOP_WINS = [
+    {"medal": "🥇", "tone": "first", "place": "1 место", "badge": "02.12",
+     "title": "Статья ВАК сдана", "text": "главный научный итог года — и большой шаг к защите"},
+    {"medal": "🥈", "tone": "second", "place": "2 место", "badge": "экономия 54 870 ₽",
+     "title": "Коллекция настолок выросла до 93 754 ₽", "text": "41 игра на полке — и всё это любимое хобби"},
+    {"medal": "🥉", "tone": "third", "place": "3 место", "badge": "13.11",
+     "title": "Защита работы на конференции", "text": "выступил и защитил исследование перед коллегами"},
+    {"medal": "🏅", "tone": "honor", "place": "Победа 04", "badge": "5 праздников",
+     "title": "Организовал 5 праздников", "text": "15.11 · 23.12 · 24.12 · 25.12 · 27.12 — пять поводов собрать близких"},
+    {"medal": "🏅", "tone": "honor", "place": "Победа 05", "badge": "за вечер",
+     "title": "Сделал новогоднее приложение для игр за вечер", "text": "то, что ты сейчас читаешь 🎄"},
+]
+
+# 17. Случайные факты обо мне (для кнопки «🎲 Другой факт»)
+RANDOM_FACTS = [
+    "Угадал карту из 54 — просто наугад",
+    "Пожал 90 кг (цель была 100)",
+    "Научился готовить гречку по вечерам",
+    "Сделал новогоднее приложение за вечер",
+    "Подарил Вере детектив и фонарик — она была рада",
+    "«Вечная зима» была куплена себе на НГ",
+    "Завёл ежедневник и не бросил (почти 6 месяцев)",
+    "Прошёл 15 занятий по вождению",
+    "Собрал коллекцию из 41 настолки",
+]
+
+# 18. Книги и фильмы года: эмодзи, тип, тон тега, название, заметка
+MEDIA = [
+    {"emoji": "📖", "type": "книга", "tone": "book", "title": "«Граф Монте-Кристо»", "note": "читал"},
+    {"emoji": "🏴‍☠️", "type": "кино", "tone": "movie", "title": "«Пираты Карибского моря»", "note": "пересматривал"},
+    {"emoji": "🎬", "type": "кино", "tone": "movie", "title": "«Одиссея»", "note": "кино, 08.08"},
+    {"emoji": "🕷️", "type": "кино", "tone": "movie", "title": "«Человек-паук 4»", "note": "кино"},
+    {"emoji": "🎲", "type": "история года", "tone": "story", "title": "«Вечная зима»", "note": "настолка, но стала историей года"},
+]
+
+# 19. Спасибо тем, кто был рядом: эмодзи, имя, тёплые слова
+THANKS = [
+    {"emoji": "💪", "name": "Рамиль", "text": "за поддержку и 115 кг на жиме"},
+    {"emoji": "💛", "name": "Алёна и Настя", "text": "за то, что были рядом"},
+    {"emoji": "😊", "name": "Вера", "text": "за улыбку и детектив"},
+    {"emoji": "🎅", "name": "Тайный Санта", "text": "за сюрприз"},
+    {"emoji": "👨‍👩‍👧", "name": "Родители", "text": "за помощь и терпение"},
+    {"emoji": "🎓", "name": "Научный руководитель", "text": "за веру в тебя"},
+    {"emoji": "🤝", "name": "Коллеги", "text": "за праздники и поддержку"},
+    {"emoji": "🌿", "name": "Подруга", "text": "за прогулки и разговоры"},
+]
+
 # Снежинки: (left %, размер px, длительность с, задержка с, снос px, символ, золотая)
 SNOWFLAKES = [
     (4, 16, 15, -2, 26, "❄", False),
@@ -1325,12 +1373,203 @@ header[data-testid="stHeader"], [data-testid="stToolbar"], [data-testid="stDecor
 .ny-home-card--done .ny-home-bar span { width: 100%; background: linear-gradient(90deg, #f6c453, #ffe08a); box-shadow: 0 0 12px rgba(246, 196, 83, .5); }
 .ny-home-card--process .ny-home-bar span { width: 58%; background: linear-gradient(90deg, #8b5cf6, #c084fc); box-shadow: 0 0 12px rgba(168, 85, 247, .45); }
 
+/* --- 16. Топ-5 побед года --- */
+.ny-wins-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.ny-win-card, .ny-win-summary {
+    position: relative; overflow: hidden; box-sizing: border-box; height: 100%;
+    display: flex; flex-direction: column; padding: 19px 18px 17px; border-radius: 20px;
+    background:
+        radial-gradient(220px 140px at 100% 0%, rgba(246, 196, 83, .16), transparent 72%),
+        linear-gradient(160deg, rgba(48, 43, 99, .6), rgba(20, 17, 48, .9));
+    border: 1px solid rgba(246, 196, 83, .4);
+    box-shadow: 0 22px 50px -34px rgba(0, 0, 0, .95), inset 0 1px 0 rgba(255, 255, 255, .06);
+    transition: transform .22s ease, border-color .22s ease, box-shadow .22s ease;
+    animation: ny-rise .6s cubic-bezier(.2, .8, .2, 1) backwards;
+}
+.ny-win-card::before, .ny-win-summary::before {
+    content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px;
+    background: linear-gradient(90deg, transparent, rgba(246, 196, 83, .8), transparent); opacity: .7;
+}
+.ny-win-card:hover, .ny-win-summary:hover {
+    transform: translateY(-5px); border-color: rgba(246, 196, 83, .85);
+    box-shadow: 0 30px 60px -30px rgba(246, 196, 83, .5), 0 22px 50px -36px rgba(0, 0, 0, .95);
+}
+.ny-win-card--first {
+    border-color: rgba(246, 196, 83, .68);
+    background:
+        radial-gradient(260px 160px at 100% 0%, rgba(246, 196, 83, .26), transparent 72%),
+        radial-gradient(220px 150px at 0% 100%, rgba(168, 85, 247, .14), transparent 72%),
+        linear-gradient(150deg, rgba(48, 43, 99, .66), rgba(15, 12, 41, .94));
+}
+.ny-win-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.ny-win-medal {
+    flex: none; width: 50px; height: 50px; display: flex; align-items: center; justify-content: center;
+    font-size: 25px; line-height: 1; border-radius: 50%;
+    background: radial-gradient(circle at 32% 26%, rgba(246, 196, 83, .38), rgba(15, 12, 41, .88) 72%);
+    border: 2px solid #f6c453;
+    box-shadow: 0 0 0 3px rgba(246, 196, 83, .14), 0 10px 22px -10px rgba(246, 196, 83, .75);
+    transition: transform .25s ease, box-shadow .25s ease;
+}
+.ny-win-card:hover .ny-win-medal {
+    transform: rotate(-6deg) scale(1.08);
+    box-shadow: 0 0 0 4px rgba(246, 196, 83, .2), 0 12px 26px -10px rgba(246, 196, 83, .9);
+}
+.ny-win-card--second .ny-win-medal {
+    border-color: #cfd6e6;
+    background: radial-gradient(circle at 32% 26%, rgba(207, 214, 230, .36), rgba(15, 12, 41, .88) 72%);
+    box-shadow: 0 0 0 3px rgba(207, 214, 230, .13), 0 10px 22px -10px rgba(207, 214, 230, .65);
+}
+.ny-win-card--third .ny-win-medal {
+    border-color: #e6a06a;
+    background: radial-gradient(circle at 32% 26%, rgba(230, 160, 106, .36), rgba(15, 12, 41, .88) 72%);
+    box-shadow: 0 0 0 3px rgba(230, 160, 106, .14), 0 10px 22px -10px rgba(230, 160, 106, .65);
+}
+.ny-win-meta { min-width: 0; text-align: right; }
+.ny-win-rank {
+    font-size: .66rem; font-weight: 800; letter-spacing: .16em;
+    text-transform: uppercase; color: var(--gold);
+}
+.ny-win-badge {
+    display: inline-block; margin-top: 6px; padding: 3px 10px; border-radius: 999px;
+    font-size: .68rem; font-weight: 800; letter-spacing: .02em; line-height: 1.4; color: #ffe08a;
+    background: rgba(246, 196, 83, .1); border: 1px solid rgba(246, 196, 83, .36);
+}
+.ny-win-title { margin-top: 15px; font-size: 1.02rem; font-weight: 800; line-height: 1.34; color: #fff; overflow-wrap: break-word; }
+.ny-win-text {
+    margin-top: 11px; padding-top: 10px; border-top: 1px dashed rgba(246, 196, 83, .22);
+    font-size: .81rem; line-height: 1.5; color: var(--muted);
+}
+.ny-win-summary {
+    border-color: rgba(246, 196, 83, .56);
+    background:
+        radial-gradient(240px 160px at 100% 0%, rgba(246, 196, 83, .24), transparent 72%),
+        radial-gradient(220px 160px at 0% 100%, rgba(168, 85, 247, .18), transparent 72%),
+        linear-gradient(150deg, rgba(48, 43, 99, .66), rgba(15, 12, 41, .94));
+}
+.ny-win-summary-kicker {
+    font-size: .64rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: var(--gold);
+}
+.ny-win-summary-value {
+    margin-top: 8px; font-size: 2.9rem; font-weight: 900; line-height: 1;
+    background: linear-gradient(95deg, #ffe08a, #f6c453);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.ny-win-summary-label { margin-top: 5px; font-size: .92rem; font-weight: 800; line-height: 1.35; color: #f1ecdf; }
+.ny-win-summary-text {
+    margin-top: auto; padding-top: 12px; border-top: 1px dashed rgba(255, 255, 255, .09);
+    font-size: .78rem; line-height: 1.5; color: var(--muted);
+}
+
+/* --- 17. Случайный факт обо мне --- */
+.ny-fact {
+    background:
+        radial-gradient(360px 200px at 0% 100%, rgba(246, 196, 83, .14), transparent 68%),
+        radial-gradient(300px 180px at 100% 0%, rgba(229, 72, 77, .12), transparent 70%),
+        linear-gradient(160deg, rgba(48, 43, 99, .64), rgba(15, 12, 41, .94));
+}
+.ny-fact .ny-moment-count {
+    color: #ffe08a; background: rgba(246, 196, 83, .12); border-color: rgba(246, 196, 83, .38);
+}
+.ny-fact-quote { font-style: italic; font-weight: 600; font-size: clamp(1.12rem, 2.4vw, 1.55rem); }
+
+/* --- 18. Книги и фильмы года --- */
+.ny-media-card {
+    position: relative; overflow: hidden; box-sizing: border-box; padding: 10px 22px 12px; border-radius: 22px;
+    background:
+        radial-gradient(320px 180px at 100% 0%, rgba(246, 196, 83, .15), transparent 72%),
+        radial-gradient(280px 180px at 0% 100%, rgba(168, 85, 247, .14), transparent 72%),
+        linear-gradient(160deg, rgba(48, 43, 99, .6), rgba(20, 17, 48, .9));
+    border: 1px solid rgba(246, 196, 83, .4);
+    box-shadow: 0 22px 50px -34px rgba(0, 0, 0, .95), inset 0 1px 0 rgba(255, 255, 255, .06);
+    transition: border-color .22s ease, box-shadow .22s ease;
+    animation: ny-rise .6s cubic-bezier(.2, .8, .2, 1) backwards;
+}
+.ny-media-card::before {
+    content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px;
+    background: linear-gradient(90deg, transparent, rgba(246, 196, 83, .8), transparent); opacity: .7;
+}
+.ny-media-card:hover {
+    border-color: rgba(246, 196, 83, .72);
+    box-shadow: 0 30px 60px -32px rgba(246, 196, 83, .45), 0 22px 50px -36px rgba(0, 0, 0, .95);
+}
+.ny-media-row {
+    display: grid; grid-template-columns: 46px minmax(0, 1fr); align-items: center; gap: 14px;
+    padding: 14px 4px; border-bottom: 1px dashed rgba(246, 196, 83, .18);
+    transition: transform .22s ease;
+}
+.ny-media-row:last-child { border-bottom: none; }
+.ny-media-row:hover { transform: translateX(5px); }
+.ny-media-ico {
+    flex: none; width: 46px; height: 46px; display: flex; align-items: center; justify-content: center;
+    font-size: 21px; line-height: 1; border-radius: 14px;
+    background: radial-gradient(circle at 32% 26%, rgba(246, 196, 83, .34), rgba(15, 12, 41, .88) 72%);
+    border: 1.5px solid rgba(246, 196, 83, .68);
+    box-shadow: 0 0 0 3px rgba(246, 196, 83, .1), 0 10px 22px -12px rgba(246, 196, 83, .7);
+    transition: transform .25s ease;
+}
+.ny-media-row:hover .ny-media-ico { transform: rotate(-6deg) scale(1.06); }
+.ny-media-body { min-width: 0; }
+.ny-media-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; }
+.ny-media-title { font-size: 1rem; font-weight: 800; line-height: 1.3; color: #fff; overflow-wrap: break-word; }
+.ny-media-tag {
+    display: inline-block; padding: 3px 10px; border-radius: 999px; white-space: nowrap;
+    font-size: .64rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; line-height: 1.4;
+}
+.ny-media-tag--book { color: #ffe08a; background: rgba(246, 196, 83, .12); border: 1px solid rgba(246, 196, 83, .4); }
+.ny-media-tag--movie { color: #dcc6ff; background: rgba(168, 85, 247, .16); border: 1px solid rgba(168, 85, 247, .42); }
+.ny-media-tag--story { color: #9be8cc; background: rgba(126, 224, 184, .12); border: 1px solid rgba(126, 224, 184, .36); }
+.ny-media-note { margin-top: 3px; font-size: .82rem; line-height: 1.48; color: var(--muted); }
+
+/* --- 19. Спасибо тем, кто был рядом --- */
+.ny-thanks-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.ny-thanks-card {
+    position: relative; overflow: hidden; box-sizing: border-box; height: 100%;
+    display: flex; flex-direction: column; padding: 17px 16px 15px; border-radius: 20px;
+    background:
+        radial-gradient(200px 130px at 100% 0%, rgba(246, 196, 83, .17), transparent 72%),
+        radial-gradient(180px 120px at 0% 100%, rgba(229, 72, 77, .08), transparent 72%),
+        linear-gradient(160deg, rgba(48, 43, 99, .6), rgba(20, 17, 48, .9));
+    border: 1px solid rgba(246, 196, 83, .42);
+    box-shadow: 0 22px 50px -34px rgba(0, 0, 0, .95), inset 0 1px 0 rgba(255, 255, 255, .06);
+    transition: transform .22s ease, border-color .22s ease, box-shadow .22s ease;
+    animation: ny-rise .6s cubic-bezier(.2, .8, .2, 1) backwards;
+}
+.ny-thanks-card::before {
+    content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px;
+    background: linear-gradient(90deg, transparent, rgba(246, 196, 83, .8), transparent); opacity: .7;
+}
+.ny-thanks-card:hover {
+    transform: translateY(-5px); border-color: rgba(246, 196, 83, .85);
+    box-shadow: 0 30px 60px -30px rgba(246, 196, 83, .5), 0 22px 50px -36px rgba(0, 0, 0, .95);
+}
+.ny-thanks-head { display: flex; align-items: center; gap: 10px; }
+.ny-thanks-ava {
+    flex: none; width: 42px; height: 42px; display: flex; align-items: center; justify-content: center;
+    font-size: 20px; line-height: 1; border-radius: 50%;
+    background: radial-gradient(circle at 32% 26%, rgba(246, 196, 83, .38), rgba(15, 12, 41, .88) 72%);
+    border: 2px solid #f6c453;
+    box-shadow: 0 0 0 3px rgba(246, 196, 83, .14), 0 10px 22px -10px rgba(246, 196, 83, .75);
+    transition: transform .25s ease, box-shadow .25s ease;
+}
+.ny-thanks-card:hover .ny-thanks-ava {
+    transform: rotate(-6deg) scale(1.08);
+    box-shadow: 0 0 0 4px rgba(246, 196, 83, .2), 0 12px 26px -10px rgba(246, 196, 83, .9);
+}
+.ny-thanks-name { min-width: 0; font-size: .98rem; font-weight: 800; line-height: 1.24; color: #fff; overflow-wrap: break-word; }
+.ny-thanks-name--long { font-size: .82rem; letter-spacing: -.01em; }
+.ny-thanks-text {
+    margin-top: 11px; padding-top: 11px; border-top: 1px dashed rgba(246, 196, 83, .24);
+    font-size: .87rem; font-style: italic; font-weight: 500; line-height: 1.55; color: #f1e7cf;
+}
+
 /* --- Адаптивность --- */
 @media (max-width: 1150px) {
     .ny-people-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .ny-chron-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .ny-gifts-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .ny-home-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ny-wins-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ny-thanks-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 900px) {
     .ny-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1398,6 +1637,19 @@ header[data-testid="stHeader"], [data-testid="stToolbar"], [data-testid="stDecor
     .ny-home-card { padding: 16px 15px 15px; border-radius: 18px; }
     .ny-home-ava { width: 40px; height: 40px; font-size: 19px; }
     .ny-home-name { font-size: 1.02rem; }
+    .ny-wins-grid, .ny-thanks-grid { grid-template-columns: 1fr; gap: 11px; }
+    .ny-win-card, .ny-win-summary { padding: 16px 15px 15px; border-radius: 18px; }
+    .ny-win-medal { width: 46px; height: 46px; font-size: 23px; }
+    .ny-win-title { font-size: .96rem; }
+    .ny-win-summary-value { font-size: 2.4rem; }
+    .ny-thanks-card { padding: 15px 14px 14px; border-radius: 18px; }
+    .ny-thanks-ava { width: 38px; height: 38px; font-size: 18px; }
+    .ny-thanks-text { font-size: .84rem; }
+    .ny-media-card { padding: 4px 14px 6px; border-radius: 19px; }
+    .ny-media-row { gap: 11px; padding: 12px 2px; }
+    .ny-media-ico { width: 40px; height: 40px; font-size: 19px; border-radius: 12px; }
+    .ny-media-title { font-size: .93rem; }
+    .ny-media-note { font-size: .78rem; }
 }
 @media (max-width: 370px) {
     .ny-people-grid { grid-template-columns: 1fr; }
@@ -1406,19 +1658,25 @@ header[data-testid="stHeader"], [data-testid="stToolbar"], [data-testid="stDecor
 @media (prefers-reduced-motion: reduce) {
     .ny-snow span, .ny-hero-tree, .ny-ach, .ny-moment, .ny-word, .ny-person,
     .ny-chron-card, .ny-chron-finish,
-    .ny-gift-card, .ny-gift-summary, .ny-status-card, .ny-quote-card, .ny-home-card { animation: none; }
+    .ny-gift-card, .ny-gift-summary, .ny-status-card, .ny-quote-card, .ny-home-card,
+    .ny-win-card, .ny-win-summary, .ny-media-card, .ny-thanks-card { animation: none; }
     .ny-card, .ny-goal, .ny-stat, .ny-tile, .ny-top-item, .ny-chip,
     .ny-ach, .ny-ach-medal, .ny-moment, .ny-word, .ny-person, .ny-person-ava,
     .ny-chron-card, .ny-chron-emoji,
     .ny-gift-card, .ny-gift-summary, .ny-gift-ava, .ny-status-card, .ny-status-icon,
-    .ny-quote-card, .ny-home-card, .ny-home-ava { transition: none; }
+    .ny-quote-card, .ny-home-card, .ny-home-ava,
+    .ny-win-card, .ny-win-summary, .ny-win-medal, .ny-media-card, .ny-media-row, .ny-media-ico,
+    .ny-thanks-card, .ny-thanks-ava { transition: none; }
     .ny-card:hover, .ny-goal:hover, .ny-stat:hover, .ny-tile:hover, .ny-top-item:hover, .ny-chip:hover,
     .ny-ach:hover, .ny-ach:hover .ny-ach-medal, .ny-moment:hover, .ny-words .ny-word:hover,
     .ny-person:hover, .ny-person:hover .ny-person-ava,
     .ny-chron-card:hover, .ny-chron-card:hover .ny-chron-emoji,
     .ny-gift-card:hover, .ny-gift-card:hover .ny-gift-ava, .ny-gift-summary:hover,
     .ny-status-card:hover, .ny-status-card:hover .ny-status-icon,
-    .ny-quote-card:hover, .ny-home-card:hover, .ny-home-card:hover .ny-home-ava { transform: none; }
+    .ny-quote-card:hover, .ny-home-card:hover, .ny-home-card:hover .ny-home-ava,
+    .ny-win-card:hover, .ny-win-card:hover .ny-win-medal, .ny-win-summary:hover,
+    .ny-media-row:hover, .ny-media-row:hover .ny-media-ico,
+    .ny-thanks-card:hover, .ny-thanks-card:hover .ny-thanks-ava { transform: none; }
 }
 </style>
 """
@@ -1795,6 +2053,90 @@ def home_card_html(pos: int, item: dict) -> str:
 def home_html() -> str:
     cards = "".join(home_card_html(pos, item) for pos, item in enumerate(HOME_ITEMS))
     return f'<div class="ny-home-grid">{cards}</div>'
+
+
+def win_card_html(pos: int, win: dict) -> str:
+    return (
+        f'<div class="ny-win-card ny-win-card--{win["tone"]}" data-win="{pos}" style="animation-delay:{pos * 0.06:.2f}s">'
+        '<div class="ny-win-head">'
+        f'<div class="ny-win-medal">{win["medal"]}</div>'
+        '<div class="ny-win-meta">'
+        f'<div class="ny-win-rank">{esc(win["place"])}</div>'
+        f'<span class="ny-win-badge">{esc(win["badge"])}</span>'
+        "</div></div>"
+        f'<div class="ny-win-title">{esc(win["title"])}</div>'
+        f'<div class="ny-win-text">{esc(win["text"])}</div>'
+        "</div>"
+    )
+
+
+def win_summary_html() -> str:
+    total = len(TOP_WINS)
+    return (
+        '<div class="ny-win-summary" data-win-summary="1">'
+        '<div class="ny-win-summary-kicker">🏆 Итого</div>'
+        f'<div class="ny-win-summary-value">{total}</div>'
+        f'<div class="ny-win-summary-label">{plural(total, "победа", "победы", "побед")} года — больших и совсем не очень</div>'
+        '<div class="ny-win-summary-text">За каждой — характер, вкус к жизни и люди рядом. В 2027 будет ещё больше!</div>'
+        "</div>"
+    )
+
+
+def wins_html() -> str:
+    cards = "".join(win_card_html(pos, win) for pos, win in enumerate(TOP_WINS))
+    return f'<div class="ny-wins-grid">{cards}{win_summary_html()}</div>'
+
+
+def fact_card_html(index: int) -> str:
+    fact = RANDOM_FACTS[index]
+    fact_html = esc(fact)
+    # Вложенные кавычки: «Вечная зима» → „Вечная зима“ внутри внешних «…»
+    if fact_html.startswith("«") and "»" in fact_html[1:]:
+        close = fact_html.index("»", 1)
+        fact_html = "„" + fact_html[1:close] + "“" + fact_html[close + 1:]
+    return (
+        f'<div class="ny-moment ny-fact" data-fact="{index}">'
+        '<div class="ny-moment-top">'
+        '<span class="ny-moment-tag">🎲 Случайный факт</span>'
+        f'<span class="ny-moment-count">Факт {index + 1} из {len(RANDOM_FACTS)}</span>'
+        "</div>"
+        f'<div class="ny-moment-quote ny-fact-quote">«{fact_html}»</div>'
+        '<div class="ny-moment-foot"><span class="ny-tag ny-tag--gold">2026</span>маленькие факты, из которых сложился год</div>'
+        "</div>"
+    )
+
+
+def media_html() -> str:
+    rows = []
+    for pos, item in enumerate(MEDIA):
+        rows.append(
+            f'<div class="ny-media-row" data-media="{pos}">'
+            f'<div class="ny-media-ico">{item["emoji"]}</div>'
+            '<div class="ny-media-body">'
+            '<div class="ny-media-head">'
+            f'<span class="ny-media-title">{esc(item["title"])}</span>'
+            f'<span class="ny-media-tag ny-media-tag--{item["tone"]}">{esc(item["type"])}</span>'
+            "</div>"
+            f'<div class="ny-media-note">{esc(item["note"])}</div>'
+            "</div></div>"
+        )
+    return '<div class="ny-media-card"><div class="ny-media-list">' + "".join(rows) + "</div></div>"
+
+
+def thanks_html() -> str:
+    cards = []
+    for pos, person in enumerate(THANKS):
+        name_cls = "ny-thanks-name ny-thanks-name--long" if len(person["name"]) > 12 else "ny-thanks-name"
+        cards.append(
+            f'<div class="ny-thanks-card" data-thanks="{pos}" style="animation-delay:{pos * 0.05:.2f}s">'
+            '<div class="ny-thanks-head">'
+            f'<div class="ny-thanks-ava">{person["emoji"]}</div>'
+            f'<div class="{name_cls}">{esc(person["name"])}</div>'
+            "</div>"
+            f'<div class="ny-thanks-text">{esc(person["text"])}</div>'
+            "</div>"
+        )
+    return '<div class="ny-thanks-grid">' + "".join(cards) + "</div>"
 
 
 def footer_html() -> str:
@@ -2221,6 +2563,53 @@ def main() -> None:
         unsafe_allow_html=True,
     )
     st.markdown(home_html(), unsafe_allow_html=True)
+
+    # 16. Топ-5 побед года
+    st.markdown(
+        section_head(
+            "16", "🏆 Топ-5 побед года",
+            "Пять достижений, которыми хочется гордиться: от статьи ВАК до приложения за один вечер.",
+        ),
+        unsafe_allow_html=True,
+    )
+    st.markdown(wins_html(), unsafe_allow_html=True)
+
+    # 17. Случайный факт обо мне
+    st.markdown(
+        section_head(
+            "17", "🎲 Случайный факт обо мне",
+            "Иногда полезно напомнить себе, какой ты человек. Нажми — и узнаешь случайный факт.",
+        ),
+        unsafe_allow_html=True,
+    )
+    if "fact_idx" not in st.session_state:
+        st.session_state.fact_idx = random.randrange(len(RANDOM_FACTS))
+    st.markdown(fact_card_html(st.session_state.fact_idx), unsafe_allow_html=True)
+    if st.button("🎲 Другой факт", key="next_fact"):
+        current = st.session_state.fact_idx
+        choices = [i for i in range(len(RANDOM_FACTS)) if i != current]
+        st.session_state.fact_idx = random.choice(choices)
+        st.rerun()
+
+    # 18. Книги и фильмы года
+    st.markdown(
+        section_head(
+            "18", "📚 Книги и фильмы года",
+            "Пять историй, которые запомнились в 2026-м: книги, кино и одна особенная настолка.",
+        ),
+        unsafe_allow_html=True,
+    )
+    st.markdown(media_html(), unsafe_allow_html=True)
+
+    # 19. Спасибо тем, кто был рядом
+    st.markdown(
+        section_head(
+            "19", "🎁 Спасибо тем, кто был рядом",
+            "Люди, которые делали этот год теплее. Спасибо, что были рядом!",
+        ),
+        unsafe_allow_html=True,
+    )
+    st.markdown(thanks_html(), unsafe_allow_html=True)
 
     # Финал
     st.markdown(footer_html(), unsafe_allow_html=True)
